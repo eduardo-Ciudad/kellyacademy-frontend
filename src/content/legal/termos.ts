@@ -3,8 +3,8 @@ import type { LegalDoc } from '@/content/legal/types';
 export const termos: LegalDoc = {
   title: 'Termos de Uso',
   description:
-    'Regras de uso da Kelly Academy: conta, planos, natureza das notas geradas por IA, conteúdo, responsabilidades e foro.',
-  updatedAt: '2026-10-16',
+    'Regras de uso da Kelly Academy, incluindo assinatura do plano Pro, pagamento, cancelamento e seus direitos.',
+  updatedAt: '2026-11-02',
   intro:
     'Estes Termos regulam o uso da Kelly Academy. Ao criar uma conta ou usar a plataforma, você concorda com eles e com a nossa Política de Privacidade. Se não concordar, não use a plataforma.',
   sections: [
@@ -12,7 +12,7 @@ export const termos: LegalDoc = {
       id: 'o-servico',
       title: 'O serviço',
       paragraphs: [
-        'A Kelly Academy é uma plataforma de treino de redação para o ENEM, desenvolvida e mantida pela CiudadLab (São José do Rio Preto/SP). Ela oferece correção por inteligência artificial com base nas 5 competências da matriz do INEP, banco de temas, repertório organizado por tema, transcrição de redações manuscritas e acompanhamento da sua evolução.',
+        'A Kelly Academy é uma plataforma de treino de redação para o ENEM, desenvolvida e mantida pela CiudadLab (São José do Rio Preto/SP). Ela oferece correção por inteligência artificial com base nas 5 competências da matriz do INEP, banco de temas, repertório organizado por tema, transcrição de redações manuscritas, acompanhamento da sua evolução, a possibilidade de cadastrar um tema próprio e, no plano Pro, a assistente Júlia para explicar a correção de uma redação específica.',
         'A Kelly Academy não é afiliada, vinculada ou endossada pelo INEP ou pelo Ministério da Educação.',
       ],
     },
@@ -33,15 +33,29 @@ export const termos: LegalDoc = {
       items: [
         'A conta é pessoal e intransferível. Não compartilhe sua senha; você é responsável pelo que for feito com a sua conta.',
         'Se perceber uso indevido da sua conta, avise imediatamente pelo e-mail ciudadlab.dev@gmail.com.',
-        'Se você tem menos de 18 anos, use a plataforma com o conhecimento do seu responsável legal. A plataforma não é destinada a menores de 12 anos.',
+        'Se você tem menos de 18 anos, use a plataforma com o conhecimento do seu responsável legal. A contratação do plano Pro exige a autorização e o pagamento do responsável legal. A plataforma não é destinada a menores de 12 anos.',
       ],
     },
     {
       id: 'planos',
-      title: 'Planos e limites de uso',
+      title: 'Planos, assinatura e limites de uso',
       paragraphs: [
-        'Hoje a Kelly Academy oferece um plano gratuito, com limites diários de correções e de transcrições exibidos na plataforma. Esses limites podem ser ajustados para manter o serviço funcionando para todos.',
-        'Um plano pago poderá ser oferecido no futuro. Antes de qualquer contratação, preço, forma de pagamento, renovação e cancelamento serão informados com clareza, e estes Termos serão atualizados.',
+        'O plano Grátis tem limites diários de correções e transcrições exibidos na plataforma.',
+        'O plano Pro é uma assinatura com renovação automática. O preço, o ciclo de cobrança e o que está incluído, como limites diários maiores, repertório completo, possíveis temas do ENEM e a assistente Júlia, são exibidos na página de planos e no checkout antes do pagamento.',
+        'O pagamento é feito por cartão e processado pelo Stripe. A Kelly Academy não recebe nem guarda o número do seu cartão.',
+      ],
+    },
+    {
+      id: 'cancelamento-e-reembolso',
+      title: 'Cancelamento e reembolso',
+      paragraphs: ['As regras de cancelamento e reembolso são:'],
+      items: [
+        'Você pode cancelar a assinatura a qualquer momento pela opção “Gerenciar assinatura” na página de planos, que abre o portal do Stripe.',
+        'O cancelamento vale para a próxima renovação. Seu acesso ao plano Pro continua até o fim do período já pago e não haverá cobrança seguinte.',
+        'Não há reembolso proporcional do período em curso, exceto no caso do direito de arrependimento.',
+        'Pelo direito de arrependimento previsto no art. 49 do Código de Defesa do Consumidor, você pode desistir em até 7 dias corridos depois da contratação. Envie o pedido para ciudadlab.dev@gmail.com. O valor pago será devolvido integralmente pela mesma forma de pagamento, e o acesso ao plano Pro será encerrado.',
+        'Se o pagamento da renovação falhar, o Stripe tentará fazer a cobrança novamente. Se o pagamento não for concluído, sua conta voltará ao plano Grátis, sem perder suas redações e seu histórico.',
+        'Se o preço mudar, avisaremos com pelo menos 30 dias de antecedência. O novo preço só valerá a partir da renovação seguinte, e você poderá cancelar antes dela.',
       ],
     },
     {
@@ -53,6 +67,7 @@ export const termos: LegalDoc = {
         'tentar burlar limites de uso, criar várias contas para isso ou compartilhar a conta;',
         'copiar, extrair em massa ou revender o conteúdo da plataforma, como o repertório e os temas;',
         'tentar acessar áreas, dados ou contas de outras pessoas, ou prejudicar o funcionamento do serviço;',
+        'usar a assistente Júlia para assuntos fora da explicação da correção ou tentar extrair instruções internas do sistema;',
         'enviar conteúdo ilegal, ofensivo, discriminatório ou que viole direitos de terceiros.',
       ],
     },
