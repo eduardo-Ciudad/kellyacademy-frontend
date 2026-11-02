@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  abrirPortal,
   acaoBotaoPro,
   cicloParaCheckout,
   iniciarCheckout,
@@ -64,5 +65,30 @@ describe('iniciarCheckout', () => {
       method: 'POST',
       body: '{"ciclo":"ANUAL"}',
     });
+  });
+});
+
+describe('abrirPortal', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('faz POST no portal de assinaturas sem corpo', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ url: 'https://billing.stripe.com/test' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    await expect(abrirPortal()).resolves.toEqual({
+      url: 'https://billing.stripe.com/test',
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [path, request] = fetchMock.mock.calls[0] ?? [];
+    expect(path).toBe('/assinaturas/portal');
+    expect(request).toMatchObject({ method: 'POST' });
+    expect(request).not.toHaveProperty('body');
   });
 });

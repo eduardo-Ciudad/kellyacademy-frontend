@@ -4,6 +4,8 @@ import type { Ciclo } from '@/components/landing/data/planos';
 export type CicloCheckout = 'MENSAL' | 'ANUAL';
 export type AcaoBotaoPro = 'em-breve' | '/criar-conta?plano=pro' | '/planos';
 
+export const CODIGO_SEM_CLIENTE_PAGAMENTO = 'SEM_CLIENTE_PAGAMENTO';
+
 export const pagamentoHabilitado =
   import.meta.env.VITE_PAGAMENTO_HABILITADO === 'true';
 
@@ -27,4 +29,8 @@ export function iniciarCheckout(ciclo: CicloCheckout) {
     method: 'POST',
     body: JSON.stringify({ ciclo }),
   });
+}
+
+export function abrirPortal() {
+  return api<{ url: string }>('/assinaturas/portal', { method: 'POST' });
 }
