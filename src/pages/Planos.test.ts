@@ -3,9 +3,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
-import { iniciarCheckout } from '@/lib/assinatura';
+import { abrirPortal, iniciarCheckout } from '@/lib/assinatura';
 import { ApiError } from '@/lib/api';
 import { Planos } from '@/pages/Planos';
 
@@ -26,11 +27,13 @@ const { planoMock } = vi.hoisted(() => ({
   },
 }));
 vi.mock('@/hooks/usePlano', () => ({
+  planoQueryKey: ['usuarios', 'me', 'plano'],
   usePlano: () => planoMock,
 }));
 vi.mock('@/lib/assinatura', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/assinatura')>()),
   pagamentoHabilitado: true,
+  abrirPortal: vi.fn(),
   iniciarCheckout: vi.fn(),
 }));
 
@@ -46,12 +49,35 @@ function button(container: HTMLElement, label: string) {
   )!;
 }
 
+function LocationSearch() {
+  const location = useLocation();
+  return createElement('output', { 'data-location-search': true }, location.search);
+}
+
 describe('página de planos', () => {
   let container: HTMLDivElement;
   let root: Root;
   let queryClient: QueryClient;
 
+  function renderPage(initialEntry = '/planos') {
+    act(() => {
+      root.render(
+        createElement(
+          QueryClientProvider,
+          { client: queryClient },
+          createElement(
+            MemoryRouter,
+            { initialEntries: [initialEntry] },
+            createElement(Planos),
+            createElement(LocationSearch),
+          ),
+        ),
+      );
+    });
+  }
+
   beforeEach(() => {
+    vi.useRealTimers();
     vi.clearAllMocks();
     Object.assign(planoMock, {
       plano: 'GRATIS',
@@ -66,21 +92,14 @@ describe('página de planos', () => {
     queryClient = new QueryClient({
       defaultOptions: { mutations: { retry: false } },
     });
-    act(() => {
-      root.render(
-        createElement(
-          QueryClientProvider,
-          { client: queryClient },
-          createElement(Planos),
-        ),
-      );
-    });
+    renderPage();
   });
 
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('mostra o preço mensal e o total anual vindos dos dados da landing', () => {
@@ -164,18 +183,132 @@ describe('página de planos', () => {
     act(() => {
       root.unmount();
       root = createRoot(container);
-      root.render(
-        createElement(
-          QueryClientProvider,
-          { client: queryClient },
-          createElement(Planos),
-        ),
-      );
+      renderPage();
     });
 
     expect(normalizeText(container.textContent)).toContain(
       'Pro liberado até 15/12/2026',
     );
     expect(button(container, 'Assinar Pro')).toBeUndefined();
+    expect(button(container, 'Gerenciar assinatura')).toBeUndefined();
+  });
+
+  it('abre o portal para uma assinatura Pro', async () => {
+    Object.assign(planoMock, {
+      plano: 'PRO',
+      ehPro: true,
+      origem: 'ASSINATURA',
+      assinatura: {
+        cancelarNoFimDoPeriodo: false,
+        periodoAtualFim: '2026-12-15T23:59:59-03:00',
+      },
+    });
+    vi.mocked(abrirPortal).mockResolvedValueOnce({
+      url: 'https://billing.stripe.com/test',
+    });
+    act(() => {
+      root.unmount();
+      root = createRoot(container);
+      renderPage();
+    });
+    const assignMock = vi.fn();
+    const windowMock = Object.create(window) as Window;
+    Object.defineProperty(windowMock, 'location', {
+      value: { ...window.location, assign: assignMock },
+    });
+    vi.stubGlobal('window', windowMock);
+
+    await act(async () => {
+      button(container, 'Gerenciar assinatura').click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(abrirPortal).toHaveBeenCalledOnce();
+    expect(assignMock).toHaveBeenCalledWith('https://billing.stripe.com/test');
+  });
+
+  it('mostra o acesso a faturas anteriores apenas para o plano Grátis', () => {
+    expect(container.textContent).toContain(
+      'Ver faturas de assinaturas anteriores',
+    );
+
+    Object.assign(planoMock, { plano: 'PRO', ehPro: true });
+    act(() => {
+      root.unmount();
+      root = createRoot(container);
+      renderPage();
+    });
+
+    expect(container.textContent).not.toContain(
+      'Ver faturas de assinaturas anteriores',
+    );
+  });
+
+  it('explica quando o aluno nunca teve cliente de pagamento', async () => {
+    vi.mocked(abrirPortal).mockRejectedValueOnce(
+      new ApiError({
+        code: 'HTTP',
+        status: 409,
+        codigo: 'SEM_CLIENTE_PAGAMENTO',
+        detail: 'Você ainda não tem assinatura para gerenciar.',
+      }),
+    );
+
+    await act(async () => {
+      button(container, 'Ver faturas de assinaturas anteriores').click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(toast.error).toHaveBeenCalledWith(
+      'Você ainda não tem assinatura para gerenciar.',
+    );
+  });
+
+  it('informa quando tentar novamente após limite do portal', async () => {
+    vi.mocked(abrirPortal).mockRejectedValueOnce(
+      new ApiError({
+        code: 'HTTP',
+        status: 429,
+        detail: 'Muitas tentativas.',
+        retryAfter: 90,
+      }),
+    );
+
+    await act(async () => {
+      button(container, 'Ver faturas de assinaturas anteriores').click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringContaining('1 min e 30 s'),
+    );
+  });
+
+  it('atualiza o plano no retorno do portal e remove o parâmetro', () => {
+    vi.useFakeTimers();
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+    act(() => {
+      root.unmount();
+      root = createRoot(container);
+      renderPage('/planos?portal=retorno&origem=stripe');
+    });
+
+    expect(invalidateSpy).toHaveBeenCalledTimes(1);
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['usuarios', 'me', 'plano'],
+    });
+    expect(
+      container.querySelector('[data-location-search]')?.textContent,
+    ).toBe('?origem=stripe');
+
+    act(() => {
+      vi.advanceTimersByTime(3_000);
+    });
+    expect(invalidateSpy).toHaveBeenCalledTimes(2);
+    act(() => {
+      vi.advanceTimersByTime(5_000);
+    });
+    expect(invalidateSpy).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
   });
 });

@@ -1,6 +1,8 @@
 import { Check, Crown } from 'lucide-react';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { AccountButton } from '@/components/layout/AccountButton';
 import {
   PRECO_PRO_ANUAL,
@@ -11,14 +13,21 @@ import {
   type Ciclo,
 } from '@/components/landing/data/planos';
 import { Button } from '@/components/ui/Button';
+import { useAbrirPortal } from '@/hooks/useAbrirPortal';
 import { useIniciarCheckout } from '@/hooks/useIniciarCheckout';
-import { usePlano } from '@/hooks/usePlano';
+import { planoQueryKey, usePlano } from '@/hooks/usePlano';
 import { cicloParaCheckout, pagamentoHabilitado } from '@/lib/assinatura';
 import { usePageMeta } from '@/lib/usePageMeta';
 
 export function Planos() {
   const [ciclo, setCiclo] = useState<Ciclo>('mensal');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialSearchParams = useRef(searchParams);
+  const queryClient = useQueryClient();
+  const initialQueryClient = useRef(queryClient);
+  const initialSetSearchParams = useRef(setSearchParams);
   const checkout = useIniciarCheckout();
+  const portal = useAbrirPortal();
   const plano = usePlano();
   const anual = ciclo === 'anual';
   const precoMensal = anual
@@ -26,6 +35,29 @@ export function Planos() {
     : PRECO_PRO_MENSAL;
 
   usePageMeta({ title: 'Planos — Kelly Academy', noindex: true });
+
+  useEffect(() => {
+    const mountedSearchParams = initialSearchParams.current;
+    if (mountedSearchParams.get('portal') !== 'retorno') return;
+
+    const mountedQueryClient = initialQueryClient.current;
+    void mountedQueryClient.invalidateQueries({ queryKey: planoQueryKey });
+    const timeout3s = window.setTimeout(() => {
+      void mountedQueryClient.invalidateQueries({ queryKey: planoQueryKey });
+    }, 3_000);
+    const timeout8s = window.setTimeout(() => {
+      void mountedQueryClient.invalidateQueries({ queryKey: planoQueryKey });
+    }, 8_000);
+
+    const nextSearchParams = new URLSearchParams(mountedSearchParams);
+    nextSearchParams.delete('portal');
+    initialSetSearchParams.current(nextSearchParams, { replace: true });
+
+    return () => {
+      window.clearTimeout(timeout3s);
+      window.clearTimeout(timeout8s);
+    };
+  }, []);
 
   return (
     <div className="px-5 pt-5 pb-8 lg:px-0 lg:pt-0">
@@ -141,16 +173,29 @@ export function Planos() {
                     Pro liberado até{' '}
                     {format(new Date(plano.concessao.fim), 'dd/MM/yyyy')}
                   </p>
-                ) : plano.assinatura ? (
-                  <p className="text-text-3 mt-2.5 text-xs leading-5">
-                    {plano.assinatura.cancelarNoFimDoPeriodo
-                      ? 'Acesso Pro até'
-                      : 'Renova em'}{' '}
-                    {format(
-                      new Date(plano.assinatura.periodoAtualFim),
-                      'dd/MM/yyyy',
-                    )}
-                  </p>
+                ) : plano.origem === 'ASSINATURA' && plano.assinatura ? (
+                  <>
+                    <p className="text-text-3 mt-2.5 text-xs leading-5">
+                      {plano.assinatura.cancelarNoFimDoPeriodo
+                        ? 'Acesso Pro até'
+                        : 'Renova em'}{' '}
+                      {format(
+                        new Date(plano.assinatura.periodoAtualFim),
+                        'dd/MM/yyyy',
+                      )}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      className="mt-3 w-full"
+                      loading={portal.isLoading}
+                      onClick={() => portal.mutate()}
+                    >
+                      Gerenciar assinatura
+                    </Button>
+                    <p className="text-text-3 mt-2.5 text-xs leading-5">
+                      Cancele, troque o cartão ou veja suas faturas.
+                    </p>
+                  </>
                 ) : null}
               </div>
             ) : !pagamentoHabilitado ? (
@@ -174,13 +219,27 @@ export function Planos() {
                   <Crown size={17} aria-hidden="true" /> Assinar Pro
                 </Button>
                 <p className="text-text-3 mt-2.5 text-center text-xs leading-5">
-                  Pagamento seguro pelo Stripe. Cancele quando quiser.
+                  Pagamento seguro pelo Stripe. Cancele quando quiser em
+                  Gerenciar assinatura.
                 </p>
               </>
             )
           }
         />
       </div>
+      {!plano.isLoading &&
+      !plano.ehPro &&
+      pagamentoHabilitado ? (
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            className="focus-ring text-text-2 hover:text-text rounded-sm text-xs transition-colors"
+            onClick={() => portal.mutate()}
+          >
+            Ver faturas de assinaturas anteriores
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
