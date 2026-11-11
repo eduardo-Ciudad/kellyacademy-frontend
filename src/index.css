@@ -2,6 +2,14 @@
 
 :root {
   --bottom-nav-h: calc(84px + env(safe-area-inset-bottom));
+  --glass-tint: rgb(18 19 27 / 0.55);
+  --glass-tint-strong: rgb(18 19 27 / 0.86);
+  --glass-blur: 22px;
+  --glass-saturate: 1.5;
+  --glass-rim:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
 @theme {
@@ -351,5 +359,133 @@ body {
 
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+
+  .glass,
+  .glass-strong {
+    background-color: var(--glass-tint);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+  }
+
+  .glass-strong {
+    background-color: var(--glass-tint-strong);
+  }
+
+  .liquid-group {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .liquid-icon {
+    position: relative;
+    display: inline-grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    flex: none;
+    border-radius: 999px;
+    color: var(--color-accent-text-hover);
+    background-color: rgb(47 91 255 / 0.16);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    transition:
+      color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .liquid-icon::before,
+  .liquid-icon::after {
+    position: absolute;
+    width: 12px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: currentColor;
+    content: '';
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .liquid-icon::after {
+    transform: rotate(90deg);
+  }
+
+  .liquid-pool {
+    background:
+      radial-gradient(
+        circle at 50% 0%,
+        rgb(255 255 255 / 0.09),
+        transparent 48%
+      ),
+      linear-gradient(rgb(47 91 255 / 0.07), rgb(47 91 255 / 0.02));
+    box-shadow: var(--glass-rim);
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+    transform-origin: top center;
+    pointer-events: none;
+    transition:
+      opacity 300ms ease,
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .liquid-group[data-open='true'] .liquid-icon {
+    color: var(--color-text);
+    background-color: rgb(47 91 255 / 0.24);
+  }
+
+  .liquid-group[data-open='true'] .liquid-icon::after {
+    transform: rotate(90deg) scaleX(0);
+  }
+
+  .liquid-group[data-open='true'] .liquid-pool {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .liquid-icon,
+    .liquid-icon::before,
+    .liquid-icon::after,
+    .liquid-pool {
+      transition: none;
+    }
+
+    .liquid-pool,
+    .liquid-group[data-open='true'] .liquid-pool {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-strong {
+      background: rgb(18 19 27 / 0.96);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .glass,
+    .glass-strong {
+      border: 1px solid rgb(230 232 239 / 0.72);
+      background: var(--color-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .liquid-pool {
+      border: 1px solid rgb(230 232 239 / 0.72);
+    }
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .glass,
+    .glass-strong {
+      background: rgb(18 19 27 / 0.96);
+    }
   }
 }
