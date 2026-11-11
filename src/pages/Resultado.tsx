@@ -10,6 +10,12 @@ import {
   Lock,
   RotateCcw,
 } from 'lucide-react';
+import {
+  animate,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+} from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { JuliaChat, type FocoJulia } from '@/components/julia/JuliaChat';
@@ -30,6 +36,11 @@ import {
   perguntaDaCompetencia,
   RESULTADO_CONTENT_CLASS,
 } from '@/lib/julia';
+import {
+  competenciaParaAbrir,
+  jaAnimouNota,
+  marcarNotaAnimada,
+} from '@/lib/resultado';
 import { rotuloTema } from '@/lib/temas';
 import { cn } from '@/lib/utils';
 import type { Avaliacao, Competencia, RedacaoResponse } from '@/types/api';
@@ -301,6 +312,10 @@ function ResultadoAvaliado({
   const juliaLiberada = acesso.liberada;
   const [juliaAberta, setJuliaAberta] = useState(false);
   const [focoJulia, setFocoJulia] = useState<FocoJulia>(null);
+  const [competenciaAberta, setCompetenciaAberta] = useState<number | null>(
+    () => competenciaParaAbrir(avaliacao.competencias),
+  );
+  const [animarNota] = useState(() => !jaAnimouNota(redacao.id));
   const ultimoGatilhoJulia = useRef<HTMLElement | null>(null);
   const [mostrarBalaoJulia, setMostrarBalaoJulia] = useState(() => {
     try {
@@ -326,6 +341,10 @@ function ResultadoAvaliado({
     )?.numero ??
     null;
   const title = redacao.tema?.titulo ?? 'Tema indisponível';
+
+  useEffect(() => {
+    marcarNotaAnimada(redacao.id);
+  }, [redacao.id]);
 
   useEffect(() => {
     const iniciar = deveIniciarTourJulia({
@@ -377,13 +396,7 @@ function ResultadoAvaliado({
       </div>
 
       <section className="bg-surface rounded-card flex flex-col items-center gap-5 p-[22px] lg:flex-row lg:gap-9 lg:px-8 lg:py-7">
-        <ScoreRing
-          valor={avaliacao.notaTotal}
-          tamanho={148}
-          espessura={10}
-          mostrarMaximo
-          rotulo={`Nota ${avaliacao.notaTotal} de 1000`}
-        />
+        <AnimatedScoreRing valor={avaliacao.notaTotal} animar={animarNota} />
         <div className="w-full min-w-0 flex-1">
           <div className="hidden lg:block">
             <HeaderMeta redacao={redacao} />
@@ -435,6 +448,12 @@ function ResultadoAvaliado({
                   juliaCarregando={plano.isLoading}
                   juliaAtiva={
                     focoJulia?.competencia.numero === item.numero && juliaAberta
+                  }
+                  aberta={competenciaAberta === item.numero}
+                  onAlternar={() =>
+                    setCompetenciaAberta((atual) =>
+                      atual === item.numero ? null : item.numero,
+                    )
                   }
                   onPerguntar={(gatilho) =>
                     abrirJulia(gatilho, {
@@ -556,6 +575,54 @@ function ResultadoAvaliado({
   );
 }
 
+function AnimatedScoreRing({
+  valor,
+  animar,
+}: {
+  valor: number;
+  animar: boolean;
+}) {
+  const reduceMotion = useReducedMotion();
+  const motionValue = useMotionValue(animar && !reduceMotion ? 0 : valor);
+  const [valorExibido, setValorExibido] = useState(() =>
+    animar && !reduceMotion ? 0 : valor,
+  );
+
+  useMotionValueEvent(motionValue, 'change', (latest) => {
+    setValorExibido(Math.round(latest));
+  });
+
+  useEffect(() => {
+    if (!animar || reduceMotion) {
+      motionValue.set(valor);
+      setValorExibido(valor);
+      return;
+    }
+
+    motionValue.set(0);
+    const controls = animate(motionValue, valor, {
+      type: 'spring',
+      bounce: 0,
+      duration: 0.9,
+    });
+    return () => controls.stop();
+  }, [animar, motionValue, reduceMotion, valor]);
+
+  return (
+    <>
+      <div aria-hidden="true">
+        <ScoreRing
+          valor={valorExibido}
+          tamanho={148}
+          espessura={10}
+          mostrarMaximo
+        />
+      </div>
+      <span className="sr-only">Nota {valor} de 1000</span>
+    </>
+  );
+}
+
 function CompetenceStrip({
   items,
   priority,
@@ -603,6 +670,8 @@ function CompetenceCard({
   juliaBloqueada,
   juliaCarregando,
   juliaAtiva,
+  aberta,
+  onAlternar,
   onPerguntar,
 }: {
   item: Competencia;
@@ -611,18 +680,31 @@ function CompetenceCard({
   juliaBloqueada: boolean;
   juliaCarregando: boolean;
   juliaAtiva: boolean;
+  aberta: boolean;
+  onAlternar: () => void;
   onPerguntar: (gatilho: HTMLButtonElement) => void;
 }) {
   const metadata = competencias[item.numero - 1];
   const style = competenceStyles[item.numero];
   return (
     <article
+      data-open={aberta}
       className={cn(
-        'rounded-inner flex flex-col gap-2 px-3.5 py-4 lg:px-[18px]',
+        'liquid-group rounded-inner overflow-hidden',
         priority && 'bg-surface-2',
       )}
     >
-      <div className="flex items-center gap-2.5 lg:gap-3">
+      <span
+        aria-hidden="true"
+        className="liquid-pool rounded-inner absolute inset-0"
+      />
+      <button
+        type="button"
+        onClick={onAlternar}
+        aria-expanded={aberta}
+        aria-controls={`competencia-${item.numero}-conteudo`}
+        className="focus-ring relative z-10 flex min-h-14 w-full items-center gap-2.5 px-3.5 text-left lg:gap-3 lg:px-[18px]"
+      >
         <span
           className={cn(
             'flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-xs font-bold lg:size-8 lg:rounded-[10px] lg:text-[13px]',
@@ -640,83 +722,112 @@ function CompetenceCard({
             Prioridade
           </span>
         )}
-        {juliaHabilitada && (
-          <button
-            data-tour={
-              tourTarget && !juliaBloqueada ? 'julia-competencia' : undefined
-            }
-            type="button"
-            disabled={juliaCarregando}
-            onClick={(event) => onPerguntar(event.currentTarget)}
-            aria-pressed={juliaAtiva}
-            className={cn(
-              'focus-ring border-control text-text-2 rounded-pill hidden min-h-11 items-center gap-2 border px-3 text-[13px] font-semibold lg:flex',
-              juliaAtiva &&
-                'bg-accent-tint border-accent-outline text-accent-outline-text',
-            )}
-          >
-            <JuliaMarca variante="principal" tamanho={28} />
-            Perguntar à Júlia
-            {juliaBloqueada && <Lock size={13} aria-hidden="true" />}
-            {juliaBloqueada && (
-              <span className="sr-only">Recurso do plano Pro</span>
-            )}
-          </button>
-        )}
         <span className="tabular text-[15px] font-bold lg:text-base">
           {item.nota}
           <span className="text-text-3 text-xs font-medium lg:text-[13px]">
             /200
           </span>
         </span>
+        <span className="liquid-icon" aria-hidden="true" />
+      </button>
+      <div
+        id={`competencia-${item.numero}-conteudo`}
+        className={cn(
+          'relative z-10 grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+          aberta ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+        )}
+        inert={!aberta ? true : undefined}
+        aria-hidden={!aberta}
+      >
+        <div className="overflow-hidden">
+          <div
+            className={cn(
+              'flex flex-col gap-2 px-3.5 pb-4 transition-opacity duration-150 lg:px-[18px]',
+              aberta ? 'opacity-100' : 'opacity-0',
+            )}
+          >
+            {priority && (
+              <span className="bg-warning-bg text-warning rounded-pill self-start px-2 py-0.5 text-[11px] font-bold sm:hidden">
+                Prioridade
+              </span>
+            )}
+            <p className="text-text-2 text-sm leading-[1.6] lg:ml-11 lg:text-[15px]">
+              {item.resumo}
+            </p>
+            {item.problemas.length > 0 && (
+              <ul className="flex list-none flex-col gap-1.5 p-0 lg:ml-11">
+                {item.problemas.map((problem, index) => (
+                  <li
+                    key={index}
+                    className="bg-control/70 text-text-body rounded-[10px] px-3 py-2 text-sm leading-5"
+                  >
+                    {problem}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {juliaHabilitada && (
+              <>
+                <button
+                  data-tour={
+                    tourTarget && !juliaBloqueada
+                      ? 'julia-competencia'
+                      : undefined
+                  }
+                  type="button"
+                  disabled={juliaCarregando}
+                  onClick={(event) => onPerguntar(event.currentTarget)}
+                  aria-pressed={juliaAtiva}
+                  className={cn(
+                    'focus-ring border-control text-text-2 rounded-pill ml-11 hidden min-h-11 items-center gap-2 self-start border px-3 text-[13px] font-semibold lg:flex',
+                    juliaAtiva &&
+                      'bg-accent-tint border-accent-outline text-accent-outline-text',
+                  )}
+                >
+                  <JuliaMarca variante="principal" tamanho={28} />
+                  Perguntar à Júlia
+                  {juliaBloqueada && <Lock size={13} aria-hidden="true" />}
+                  {juliaBloqueada && (
+                    <span className="sr-only">Recurso do plano Pro</span>
+                  )}
+                </button>
+                <button
+                  data-tour={
+                    tourTarget && !juliaBloqueada
+                      ? 'julia-competencia'
+                      : undefined
+                  }
+                  type="button"
+                  disabled={juliaCarregando}
+                  onClick={(event) => onPerguntar(event.currentTarget)}
+                  aria-pressed={juliaAtiva}
+                  aria-label={
+                    priority
+                      ? undefined
+                      : `Perguntar à Júlia sobre a C${item.numero}`
+                  }
+                  className={cn(
+                    'focus-ring mt-1 flex items-center justify-center font-semibold lg:hidden',
+                    priority
+                      ? 'bg-accent-tint border-accent-subtle-border min-h-12 w-full gap-2 rounded-[14px] border px-4 text-sm'
+                      : 'border-control size-11 self-end rounded-full border',
+                  )}
+                >
+                  <JuliaMarca
+                    variante="principal"
+                    tamanho={priority ? 26 : 28}
+                  />
+                  {priority && `Perguntar à Júlia sobre a C${item.numero}`}
+                  {juliaBloqueada && <Lock size={13} aria-hidden="true" />}
+                  {juliaBloqueada && (
+                    <span className="sr-only">Recurso do plano Pro</span>
+                  )}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       </div>
-      {priority && (
-        <span className="bg-warning-bg text-warning rounded-pill self-start px-2 py-0.5 text-[11px] font-bold sm:hidden">
-          Prioridade
-        </span>
-      )}
-      <p className="text-text-2 text-sm leading-[1.6] lg:ml-11 lg:text-[15px]">
-        {item.resumo}
-      </p>
-      {item.problemas.length > 0 && (
-        <ul className="flex list-none flex-col gap-1.5 p-0 lg:ml-11">
-          {item.problemas.map((problem, index) => (
-            <li
-              key={index}
-              className="bg-control/70 text-text-body rounded-[10px] px-3 py-2 text-sm leading-5"
-            >
-              {problem}
-            </li>
-          ))}
-        </ul>
-      )}
-      {juliaHabilitada && (
-        <button
-          data-tour={
-            tourTarget && !juliaBloqueada ? 'julia-competencia' : undefined
-          }
-          type="button"
-          disabled={juliaCarregando}
-          onClick={(event) => onPerguntar(event.currentTarget)}
-          aria-pressed={juliaAtiva}
-          aria-label={
-            priority ? undefined : `Perguntar à Júlia sobre a C${item.numero}`
-          }
-          className={cn(
-            'focus-ring mt-1 flex items-center justify-center font-semibold lg:hidden',
-            priority
-              ? 'bg-accent-tint border-accent-subtle-border min-h-12 w-full gap-2 rounded-[14px] border px-4 text-sm'
-              : 'border-control size-11 self-end rounded-full border',
-          )}
-        >
-          <JuliaMarca variante="principal" tamanho={priority ? 26 : 28} />
-          {priority && `Perguntar à Júlia sobre a C${item.numero}`}
-          {juliaBloqueada && <Lock size={13} aria-hidden="true" />}
-          {juliaBloqueada && (
-            <span className="sr-only">Recurso do plano Pro</span>
-          )}
-        </button>
-      )}
     </article>
   );
 }
