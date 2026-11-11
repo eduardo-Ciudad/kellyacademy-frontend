@@ -4,12 +4,11 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Dialog from '@radix-ui/react-dialog';
-import {
-  RepertorioDialogFrame,
-} from '@/components/repertorio/RepertorioDetalheSheet';
+import { RepertorioDialogFrame } from '@/components/repertorio/RepertorioDetalheSheet';
 import {
   caminhoListaRepertorio,
   detalheRepertorioAberto,
+  progressoDoSheet,
 } from '@/lib/repertorioDialog';
 import { REPERTORIO_GRID_CLASS } from '@/pages/Repertorio';
 
@@ -45,6 +44,13 @@ function DialogHarness() {
 }
 
 describe('painel de detalhe do repertório', () => {
+  it('normaliza o progresso do bottom sheet entre zero e um', () => {
+    expect(progressoDoSheet(0, 600)).toBe(0);
+    expect(progressoDoSheet(600, 600)).toBe(1);
+    expect(progressoDoSheet(-80, 600)).toBe(0);
+    expect(progressoDoSheet(900, 600)).toBe(1);
+  });
+
   it('mantém a mesma grade com o detalhe fechado ou aberto', () => {
     expect(REPERTORIO_GRID_CLASS).toBe('mt-5 grid gap-3 lg:grid-cols-2');
     expect(REPERTORIO_GRID_CLASS).not.toContain('grid-cols-1');
