@@ -27,7 +27,7 @@ export function linkVerTodos(problemas: ProblemaSocial[]): string {
 
 export function filtrarPorProblema(
   itens: RepertorioResumo[],
-  slug: string | 'todos',
+  slug: 'todos' | (string & Record<never, never>),
 ): RepertorioResumo[] {
   if (slug === 'todos') return itens;
   return itens.filter((item) =>
