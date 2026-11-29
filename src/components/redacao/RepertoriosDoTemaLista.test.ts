@@ -2,53 +2,78 @@
 import { createElement } from 'react';
 import type { ComponentProps } from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { RepertoriosDoTemaLista } from '@/components/redacao/RepertoriosDoTemaLista';
-import type { RepertorioResumo, RepertoriosDoTema } from '@/types/api';
+import type {
+  ProblemaSocial,
+  RepertorioResumo,
+  RepertoriosDoTema,
+} from '@/types/api';
 
-afterEach(cleanup);
-
-const item = (codigo: string, nome: string): RepertorioResumo => ({
-  codigo,
-  nome,
-  subtitulo: 'Livro',
-  tipo: 'CULTURAL_WORK',
-  tipoDescricao: 'Obra cultural',
-  lembreNaProva: 'Uma ideia útil para lembrar na prova.',
-  saturacao: null,
-  riscoUso: null,
-  problemas: [],
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
 });
+
+const problemas: ProblemaSocial[] = [
+  { slug: 'saude-mental', nome: 'Saúde mental', macroeixo: 'saude' },
+  { slug: 'educacao', nome: 'Educação', macroeixo: 'educacao' },
+];
+
+function item(
+  codigo: string,
+  nome: string,
+  slugs: string[],
+): RepertorioResumo {
+  return {
+    codigo,
+    nome,
+    subtitulo: `${nome} complementar`,
+    tipo: 'CULTURAL_WORK',
+    tipoDescricao: 'FILME / ANIMAÇÃO',
+    lembreNaProva: `Texto completo para lembrar sobre ${nome}.`,
+    saturacao: null,
+    riscoUso: null,
+    problemas: problemas.filter((problema) => slugs.includes(problema.slug)),
+  };
+}
 
 function dados(
   opcoes: {
-    totalItens?: number;
     limitadoAoPlano?: boolean;
     vazio?: boolean;
   } = {},
 ): RepertoriosDoTema {
   const itens = opcoes.vazio
     ? []
-    : [item('primeiro', 'Primeiro repertório'), item('segundo', 'Segundo')];
+    : [
+        item('primeiro', 'Primeiro repertório', ['saude-mental']),
+        item('segundo', 'Segundo repertório', ['educacao']),
+        item('terceiro', 'Terceiro repertório', ['saude-mental']),
+        item('quarto', 'Quarto repertório', ['educacao']),
+        item('quinto', 'Quinto repertório', ['saude-mental']),
+      ];
   return {
-    problemas: opcoes.vazio
-      ? []
-      : [
-          { slug: 'saude-mental', nome: 'Saúde mental', macroeixo: 'saude' },
-          { slug: 'educacao', nome: 'Educação', macroeixo: 'educacao' },
-        ],
+    problemas: opcoes.vazio ? [] : problemas,
     repertorios: {
       itens,
       pagina: 0,
-      tamanho: 5,
-      totalItens: opcoes.totalItens ?? itens.length,
+      tamanho: 20,
+      totalItens: itens.length,
       totalPaginas: 1,
       temProxima: false,
       limitadoAoPlano: opcoes.limitadoAoPlano ?? false,
     },
   };
 }
+
+const propsBase = {
+  estado: 'ok' as const,
+  temaTitulo: 'Saúde & educação',
+  temaPersonalizado: false,
+};
 
 function arvore(props: ComponentProps<typeof RepertoriosDoTemaLista>) {
   return createElement(
@@ -62,82 +87,142 @@ function renderLista(props: ComponentProps<typeof RepertoriosDoTemaLista>) {
   return render(arvore(props));
 }
 
+function botaoItem(nome: string) {
+  return screen.getByRole('button', { name: new RegExp(nome) });
+}
+
 describe('RepertoriosDoTemaLista', () => {
-  it('renderiza os chips na ordem recebida', () => {
-    renderLista({ estado: 'ok', dados: dados() });
-    const chips = screen
-      .getAllByRole('link')
-      .filter((link) =>
-        link.getAttribute('href')?.startsWith('/repertorio?problema='),
-      );
-    expect(chips.map((chip) => chip.textContent)).toEqual([
-      'Saúde mental',
-      'Educação',
-    ]);
+  it('começa com Todos selecionado e filtra ao clicar em um problema', async () => {
+    const user = userEvent.setup();
+    renderLista({ ...propsBase, dados: dados() });
+    const todos = screen.getByRole('button', { name: /Todos5/ });
+    const saude = screen.getByRole('button', { name: /Saúde mental3/ });
+    expect(todos.getAttribute('aria-pressed')).toBe('true');
+    expect(saude.getAttribute('aria-pressed')).toBe('false');
+
+    await user.click(saude);
+
+    expect(todos.getAttribute('aria-pressed')).toBe('false');
+    expect(saude.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText('Segundo repertório')).toBeNull();
+    expect(screen.getByText('Quinto repertório')).not.toBeNull();
   });
 
-  it('abre itens na nova aba com o primeiro problema no link', () => {
-    renderLista({ estado: 'ok', dados: dados() });
-    const link = screen.getByRole('link', { name: /Primeiro repertório/ });
+  it('mostra três itens e revela o restante', async () => {
+    const user = userEvent.setup();
+    renderLista({ ...propsBase, dados: dados() });
+    expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(3);
+    expect(screen.queryByText('Quarto repertório')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Mostrar mais 2' }));
+
+    expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(5);
+    expect(screen.getByText('Quinto repertório')).not.toBeNull();
+  });
+
+  it('expande um item com texto completo e link em nova aba', async () => {
+    const user = userEvent.setup();
+    renderLista({ ...propsBase, dados: dados() });
+    const primeiro = botaoItem('Primeiro repertório');
+    expect(primeiro.getAttribute('aria-expanded')).toBe('false');
+
+    await user.click(primeiro);
+
+    expect(primeiro.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Lembre na prova')).not.toBeNull();
+    expect(
+      screen.getByText('Texto completo para lembrar sobre Primeiro repertório.'),
+    ).not.toBeNull();
+    const link = screen.getByRole('link', { name: /Ver ficha completa/ });
     expect(link.getAttribute('href')).toBe(
       '/repertorio/primeiro?problema=saude-mental',
     );
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
-  it('mostra ver todos apenas quando o total supera os itens', () => {
-    const { rerender } = renderLista({
-      estado: 'ok',
-      dados: dados({ totalItens: 12 }),
-    });
-    const link = screen.getByRole('link', {
-      name: 'Ver todos os 12 no Repertório',
-    });
-    expect(link.getAttribute('href')).toBe('/repertorio');
-    rerender(arvore({ estado: 'ok', dados: dados() }));
-    expect(screen.queryByText(/Ver todos os/)).toBeNull();
+  it('fecha o item anterior ao abrir outro', async () => {
+    const user = userEvent.setup();
+    renderLista({ ...propsBase, dados: dados() });
+    const primeiro = botaoItem('Primeiro repertório');
+    const segundo = botaoItem('Segundo repertório');
+    await user.click(primeiro);
+    await user.click(segundo);
+    expect(primeiro.getAttribute('aria-expanded')).toBe('false');
+    expect(segundo.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('mostra o aviso do plano Grátis somente quando limitado', () => {
+  it('copia o nome e mostra a confirmação', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    renderLista({ ...propsBase, dados: dados() });
+    await user.click(botaoItem('Primeiro repertório'));
+    await user.click(screen.getByRole('button', { name: 'Copiar nome' }));
+    expect(writeText).toHaveBeenCalledWith('Primeiro repertório');
+    expect(screen.getByRole('button', { name: 'Copiado' })).not.toBeNull();
+  });
+
+  it('mostra a faixa Grátis antes dos chips somente quando limitado', () => {
     const { rerender } = renderLista({
-      estado: 'ok',
+      ...propsBase,
       dados: dados({ limitadoAoPlano: true }),
     });
-    const aviso = screen.getByText(/No plano Grátis/).closest('div');
-    expect(aviso).not.toBeNull();
+    const faixa = screen.getByText('Grátis: 1 repertório por problema').closest(
+      'div',
+    );
+    const grupo = screen.getByRole('group', {
+      name: 'Filtrar por problema social',
+    });
+    expect(faixa).not.toBeNull();
     expect(
-      within(aviso!)
-        .getByRole('link', { name: 'Liberar todos com o Pro' })
-        .getAttribute('href'),
-    ).toBe('/planos');
-    rerender(arvore({ estado: 'ok', dados: dados() }));
-    expect(screen.queryByText(/No plano Grátis/)).toBeNull();
+      faixa!.compareDocumentPosition(grupo) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    expect(
+      within(faixa!).getByRole('link', { name: 'Liberar todos com o Pro' }),
+    ).not.toBeNull();
+
+    rerender(arvore({ ...propsBase, dados: dados() }));
+    expect(screen.queryByText('Grátis: 1 repertório por problema')).toBeNull();
   });
 
-  it('renderiza o estado vazio com link para o repertório completo', () => {
-    renderLista({ estado: 'ok', dados: dados({ vazio: true }) });
-    const link = screen.getByRole('link', {
-      name: 'Explore o Repertório completo.',
+  it('mostra o vazio personalizado com busca pelo título', () => {
+    renderLista({
+      ...propsBase,
+      dados: dados({ vazio: true }),
+      temaPersonalizado: true,
     });
-    expect(link.getAttribute('href')).toBe('/repertorio');
+    expect(screen.getByText(/Temas escritos por você/)).not.toBeNull();
+    const link = screen.getByRole('link', { name: /Buscar no Repertório/ });
+    expect(link.getAttribute('href')).toBe(
+      '/repertorio?q=Sa%C3%BAde%20%26%20educa%C3%A7%C3%A3o',
+    );
     expect(link.getAttribute('target')).toBe('_blank');
   });
 
-  it('renderiza o estado de carregamento', () => {
-    renderLista({ estado: 'carregando' });
+  it('expõe aria-busy durante o carregamento', () => {
+    renderLista({
+      ...propsBase,
+      estado: 'carregando',
+    });
     expect(
-      screen.getByRole('status', { name: 'Carregando repertórios' }),
-    ).not.toBeNull();
+      screen
+        .getByRole('status', { name: 'Carregando repertórios' })
+        .getAttribute('aria-busy'),
+    ).toBe('true');
   });
 
-  it('renderiza o estado de erro sem ocultar o título', () => {
-    renderLista({ estado: 'erro' });
-    expect(
-      screen.getByText('Não foi possível carregar os repertórios agora.'),
-    ).not.toBeNull();
-    expect(
-      screen.getByRole('heading', { name: 'Repertórios para este tema' }),
-    ).not.toBeNull();
+  it('tenta novamente após erro', async () => {
+    const user = userEvent.setup();
+    const onTentarDeNovo = vi.fn();
+    renderLista({
+      ...propsBase,
+      estado: 'erro',
+      onTentarDeNovo,
+    });
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(onTentarDeNovo).toHaveBeenCalledOnce();
   });
 });
