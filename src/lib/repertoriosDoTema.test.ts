@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bordasDaRolagem,
   chipsDoTema,
   filtrarPorProblema,
   linkBuscaNoRepertorio,
@@ -120,5 +121,24 @@ describe('repertoriosDoTema', () => {
       '/repertorio?problema=saude-mental',
     );
     expect(linkVerTodos(problemas)).toBe('/repertorio');
+  });
+
+  it('detecta as bordas disponíveis da rolagem horizontal', () => {
+    expect(bordasDaRolagem(0, 300, 600)).toEqual({
+      inicio: false,
+      fim: true,
+    });
+    expect(bordasDaRolagem(150, 300, 600)).toEqual({
+      inicio: true,
+      fim: true,
+    });
+    expect(bordasDaRolagem(300, 300, 600)).toEqual({
+      inicio: true,
+      fim: false,
+    });
+    expect(bordasDaRolagem(0, 300, 300)).toEqual({
+      inicio: false,
+      fim: false,
+    });
   });
 });
