@@ -94,6 +94,11 @@ function botaoItem(nome: string) {
 describe('RepertoriosDoTemaLista', () => {
   it('começa com Todos selecionado e filtra ao clicar em um problema', async () => {
     const user = userEvent.setup();
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    });
     renderLista({ ...propsBase, dados: dados() });
     const todos = screen.getByRole('button', {
       name: 'Todos, 5 repertórios',
@@ -108,8 +113,22 @@ describe('RepertoriosDoTemaLista', () => {
 
     expect(todos.getAttribute('aria-pressed')).toBe('false');
     expect(saude.getAttribute('aria-pressed')).toBe('true');
+    expect(scrollIntoView).toHaveBeenCalledWith(
+      expect.objectContaining({ inline: 'nearest', block: 'nearest' }),
+    );
     expect(screen.queryByText('Segundo repertório')).toBeNull();
     expect(screen.getByText('Quinto repertório')).not.toBeNull();
+  });
+
+  it('mantém a faixa de chips dentro da largura do card', () => {
+    renderLista({ ...propsBase, dados: dados() });
+    const grupo = screen.getByRole('group', {
+      name: 'Filtrar por problema social',
+    });
+    expect(grupo.classList.contains('-mx-[22px]')).toBe(false);
+    expect(grupo.classList.contains('px-[22px]')).toBe(false);
+    expect(grupo.classList.contains('min-w-0')).toBe(true);
+    expect(grupo.classList.contains('w-full')).toBe(true);
   });
 
   it('mostra três itens e revela o restante', async () => {
