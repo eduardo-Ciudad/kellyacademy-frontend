@@ -95,8 +95,12 @@ describe('RepertoriosDoTemaLista', () => {
   it('começa com Todos selecionado e filtra ao clicar em um problema', async () => {
     const user = userEvent.setup();
     renderLista({ ...propsBase, dados: dados() });
-    const todos = screen.getByRole('button', { name: /Todos5/ });
-    const saude = screen.getByRole('button', { name: /Saúde mental3/ });
+    const todos = screen.getByRole('button', {
+      name: 'Todos, 5 repertórios',
+    });
+    const saude = screen.getByRole('button', {
+      name: 'Saúde mental, 3 repertórios',
+    });
     expect(todos.getAttribute('aria-pressed')).toBe('true');
     expect(saude.getAttribute('aria-pressed')).toBe('false');
 

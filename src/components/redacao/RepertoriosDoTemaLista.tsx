@@ -236,6 +236,7 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
               key={chip.slug}
               type="button"
               aria-pressed={selecionado}
+              aria-label={`${chip.nome}, ${chip.total} repertórios`}
               onClick={() => selecionarProblema(chip.slug)}
               className={`focus-ring rounded-pill flex min-h-11 shrink-0 items-center gap-1.5 border px-3.5 text-[13px] whitespace-nowrap ${
                 selecionado
@@ -245,7 +246,10 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
             >
               {selecionado && <Check size={14} aria-hidden="true" />}
               <span>{chip.nome}</span>
-              <span className={selecionado ? 'text-accent-text' : 'text-text-3'}>
+              <span
+                aria-hidden="true"
+                className={selecionado ? 'text-accent-text' : 'text-text-3'}
+              >
                 {chip.total}
               </span>
             </button>
