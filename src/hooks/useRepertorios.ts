@@ -1,11 +1,13 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { filtrosParaParams, type FiltrosRepertorio } from '@/lib/repertorio';
+import { urlRepertoriosDoTema } from '@/lib/repertoriosDoTema';
 import type {
   Macroeixo,
   Pagina,
   Repertorio,
   RepertorioResumo,
+  RepertoriosDoTema,
 } from '@/types/api';
 
 const STALE_TIME = 30 * 60 * 1000;
@@ -35,6 +37,16 @@ export function useRepertorio(codigo: string | undefined) {
     queryFn: ({ signal }) =>
       api<Repertorio>(`/repertorios/${codigo}`, { signal }),
     enabled: !!codigo,
+    staleTime: STALE_TIME,
+  });
+}
+
+export function useRepertoriosDoTema(temaId: string | undefined) {
+  return useQuery({
+    queryKey: [...repertoriosQueryKey, 'tema', temaId],
+    queryFn: ({ signal }) =>
+      api<RepertoriosDoTema>(urlRepertoriosDoTema(temaId!), { signal }),
+    enabled: !!temaId,
     staleTime: STALE_TIME,
   });
 }
