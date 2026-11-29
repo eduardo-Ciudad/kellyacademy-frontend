@@ -34,7 +34,7 @@ export function TemaInfo({ tema }: { tema: Tema }) {
               key={competencia.codigo}
               className={`rounded-pill px-2.5 py-1 text-xs font-semibold ${competencia.chipClass}`}
             >
-              {competencia.codigo} {competencia.nomeCurto}
+              {competencia.codigo} {competencia.rotuloChip}
             </span>
           ))}
         </div>
