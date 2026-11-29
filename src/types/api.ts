@@ -293,3 +293,8 @@ export type Pagina<T> = {
   temProxima: boolean;
   limitadoAoPlano?: boolean;
 };
+
+export type RepertoriosDoTema = {
+  problemas: ProblemaSocial[];
+  repertorios: Pagina<RepertorioResumo>;
+};
