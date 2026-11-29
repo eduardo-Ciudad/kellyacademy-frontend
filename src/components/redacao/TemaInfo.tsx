@@ -1,4 +1,6 @@
 import { AlertTriangle, Info } from 'lucide-react';
+import { RepertoriosDoTemaLista } from '@/components/redacao/RepertoriosDoTemaLista';
+import { useRepertoriosDoTema } from '@/hooks/useRepertorios';
 import { competencias } from '@/lib/competencias';
 import type { Tema } from '@/types/api';
 
@@ -18,8 +20,10 @@ export function TemaInfo({ tema }: { tema: Tema }) {
         </div>
       </section>
 
+      <RepertoriosDoTema temaId={tema.id} />
+
       <section className="bg-surface rounded-card px-[22px] py-5">
-      <h2 className="text-text text-[15px] font-normal">
+        <h2 className="text-text text-[15px] font-normal">
           O que a IA vai avaliar
         </h2>
         <div className="mt-3.5 flex flex-col gap-3">
@@ -49,4 +53,15 @@ export function TemaInfo({ tema }: { tema: Tema }) {
       </div>
     </div>
   );
+}
+
+export function RepertoriosDoTema({ temaId }: { temaId: string }) {
+  const query = useRepertoriosDoTema(temaId);
+  const estado = query.isLoading
+    ? 'carregando'
+    : query.isError
+      ? 'erro'
+      : 'ok';
+
+  return <RepertoriosDoTemaLista estado={estado} dados={query.data} />;
 }
