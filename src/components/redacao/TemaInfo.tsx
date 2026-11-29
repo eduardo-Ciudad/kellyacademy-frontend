@@ -1,15 +1,8 @@
 import { AlertTriangle, Info } from 'lucide-react';
 import { RepertoriosDoTemaLista } from '@/components/redacao/RepertoriosDoTemaLista';
 import { useRepertoriosDoTema } from '@/hooks/useRepertorios';
+import { competencias } from '@/lib/competencias';
 import type { Tema } from '@/types/api';
-
-const competencias = [
-  { codigo: 'C1', nome: 'Norma culta', classe: 'bg-c1-bg text-c1' },
-  { codigo: 'C2', nome: 'Tema e repertório', classe: 'bg-c2-bg text-c2' },
-  { codigo: 'C3', nome: 'Argumentos', classe: 'bg-c3-bg text-c3' },
-  { codigo: 'C4', nome: 'Coesão', classe: 'bg-c4-bg text-c4' },
-  { codigo: 'C5', nome: 'Intervenção', classe: 'bg-c5-bg text-c5' },
-] as const;
 
 export function TemaInfo({ tema }: { tema: Tema }) {
   return (
@@ -39,9 +32,9 @@ export function TemaInfo({ tema }: { tema: Tema }) {
           {competencias.map((competencia) => (
             <span
               key={competencia.codigo}
-              className={`rounded-pill px-2.5 py-1 text-xs font-semibold ${competencia.classe}`}
+              className={`rounded-pill px-2.5 py-1 text-xs font-semibold ${competencia.chipClass}`}
             >
-              {competencia.codigo} {competencia.nome}
+              {competencia.codigo} {competencia.nomeCurto}
             </span>
           ))}
         </div>
