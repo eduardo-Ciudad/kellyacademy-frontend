@@ -87,3 +87,14 @@ export function subtituloVisivel(
 export function linkBuscaNoRepertorio(titulo: string): string {
   return `/repertorio?q=${encodeURIComponent(titulo.slice(0, 100))}`;
 }
+
+export function bordasDaRolagem(
+  scrollLeft: number,
+  clientWidth: number,
+  scrollWidth: number,
+): { inicio: boolean; fim: boolean } {
+  return {
+    inicio: scrollLeft > 1,
+    fim: scrollLeft + clientWidth < scrollWidth - 1,
+  };
+}
