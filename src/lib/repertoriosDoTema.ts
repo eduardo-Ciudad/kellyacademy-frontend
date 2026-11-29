@@ -1,6 +1,7 @@
-import type { ProblemaSocial } from '@/types/api';
+import { TIPO_ENTIDADE_LABELS } from '@/lib/repertorio';
+import type { ProblemaSocial, RepertorioResumo } from '@/types/api';
 
-export function urlRepertoriosDoTema(temaId: string, size = 5): string {
+export function urlRepertoriosDoTema(temaId: string, size = 20): string {
   return `/temas/${encodeURIComponent(temaId)}/repertorios?page=0&size=${size}`;
 }
 
@@ -24,16 +25,65 @@ export function linkVerTodos(problemas: ProblemaSocial[]): string {
     : '/repertorio';
 }
 
-export function trechoLembreNaProva(
-  texto: string | null,
-  max = 140,
-): string | null {
-  const limpo = texto?.trim();
-  if (!limpo) return null;
-  if (limpo.length <= max) return limpo;
+export function filtrarPorProblema(
+  itens: RepertorioResumo[],
+  slug: string | 'todos',
+): RepertorioResumo[] {
+  if (slug === 'todos') return itens;
+  return itens.filter((item) =>
+    item.problemas.some((problema) => problema.slug === slug),
+  );
+}
 
-  const trecho = limpo.slice(0, Math.max(0, max - 1)).trimEnd();
-  const ultimoEspaco = trecho.lastIndexOf(' ');
-  const corte = ultimoEspaco > 0 ? trecho.slice(0, ultimoEspaco) : trecho;
-  return `${corte.trimEnd()}…`;
+export type ChipDoTema = { slug: string; nome: string; total: number };
+
+export function chipsDoTema(
+  problemas: ProblemaSocial[],
+  itens: RepertorioResumo[],
+): ChipDoTema[] {
+  const chips = problemas.flatMap((problema) => {
+    const total = filtrarPorProblema(itens, problema.slug).length;
+    return total > 0
+      ? [{ slug: problema.slug, nome: problema.nome, total }]
+      : [];
+  });
+  return [{ slug: 'todos', nome: 'Todos', total: itens.length }, ...chips];
+}
+
+export function rotuloDoTipo(item: RepertorioResumo): string {
+  const descricao = item.tipoDescricao?.trim();
+  if (!descricao) return TIPO_ENTIDADE_LABELS[item.tipo];
+  const minusculo = descricao.toLocaleLowerCase('pt-BR');
+  return minusculo.charAt(0).toLocaleUpperCase('pt-BR') + minusculo.slice(1);
+}
+
+function normalizar(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function subtituloVisivel(
+  nome: string,
+  subtitulo: string | null,
+): string | null {
+  const limpo = subtitulo?.trim();
+  if (!limpo) return null;
+
+  const nomeNormalizado = normalizar(nome);
+  const subtituloNormalizado = normalizar(limpo);
+  const numeros = limpo.match(/\d[\d./-]*/g) ?? [];
+  const numerosRedundantes =
+    numeros.length > 0 && numeros.every((numero) => nome.includes(numero));
+  if (numerosRedundantes || nomeNormalizado.includes(subtituloNormalizado)) {
+    return null;
+  }
+  return limpo;
+}
+
+export function linkBuscaNoRepertorio(titulo: string): string {
+  return `/repertorio?q=${encodeURIComponent(titulo.slice(0, 100))}`;
 }
