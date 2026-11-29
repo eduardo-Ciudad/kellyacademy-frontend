@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { REPERTORIO_TIPO_VISUAL } from '@/components/redacao/repertorioTipoVisual';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
+  bordasDaRolagem,
   chipsDoTema,
   filtrarPorProblema,
   linkBuscaNoRepertorio,
@@ -44,7 +45,7 @@ export function RepertoriosDoTemaLista({
       (dados.problemas.length === 0 || dados.repertorios.totalItens === 0));
 
   return (
-    <section className="bg-surface rounded-card flex flex-col gap-4 px-[22px] py-5">
+    <section className="bg-surface rounded-card flex w-full min-w-0 flex-col gap-4 px-[22px] py-5">
       <Cabecalho />
 
       {estado === 'carregando' ? (
@@ -65,7 +66,7 @@ export function RepertoriosDoTemaLista({
 
 function Cabecalho() {
   return (
-    <header className="flex items-center gap-3">
+    <header className="flex w-full min-w-0 items-center gap-3">
       <span className="bg-accent-tint text-accent-text flex size-9 shrink-0 items-center justify-center rounded-[12px]">
         <BookOpen size={18} aria-hidden="true" />
       </span>
@@ -116,7 +117,7 @@ function Carregando() {
 
 function Erro({ onTentarDeNovo }: { onTentarDeNovo?: () => void }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-3">
       <p className="text-text-2 text-sm">
         Não foi possível carregar os repertórios agora.
       </p>
@@ -139,7 +140,7 @@ function Vazio({
   temaPersonalizado: boolean;
 }) {
   return (
-    <div className="border-control rounded-inner flex flex-col items-start gap-3 border border-dashed p-4">
+    <div className="border-control rounded-inner flex w-full min-w-0 flex-col items-start gap-3 border border-dashed p-4">
       <p className="text-text-2 text-sm leading-relaxed">
         {temaPersonalizado
           ? 'Temas escritos por você ainda não têm sugestões automáticas. Busque pelo assunto no Repertório.'
@@ -157,6 +158,25 @@ function Vazio({
   );
 }
 
+function classeMascara({
+  inicio,
+  fim,
+}: {
+  inicio: boolean;
+  fim: boolean;
+}): string {
+  if (inicio && fim) {
+    return '[mask-image:linear-gradient(to_right,transparent_0,#000_24px,#000_calc(100%_-_24px),transparent_100%)]';
+  }
+  if (inicio) {
+    return '[mask-image:linear-gradient(to_right,transparent_0,#000_24px)]';
+  }
+  if (fim) {
+    return '[mask-image:linear-gradient(to_right,#000_calc(100%_-_24px),transparent_100%)]';
+  }
+  return '[mask-image:none]';
+}
+
 function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
   const { problemas, repertorios } = dados;
   const [problemaSelecionado, setProblemaSelecionado] = useState('todos');
@@ -164,6 +184,11 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
   const [codigoAberto, setCodigoAberto] = useState<string | null>(null);
   const [codigoCopiado, setCodigoCopiado] = useState<string | null>(null);
   const timeoutCopia = useRef<number | undefined>(undefined);
+  const faixaChips = useRef<HTMLDivElement | null>(null);
+  const [bordasRolagem, setBordasRolagem] = useState({
+    inicio: false,
+    fim: false,
+  });
   const chips = chipsDoTema(problemas, repertorios.itens);
   const itensFiltrados = filtrarPorProblema(
     repertorios.itens,
@@ -187,10 +212,38 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
     [],
   );
 
-  function selecionarProblema(slug: string) {
+  useEffect(() => {
+    const elemento = faixaChips.current;
+    if (!elemento) return;
+
+    const atualizar = () => {
+      setBordasRolagem(
+        bordasDaRolagem(
+          elemento.scrollLeft,
+          elemento.clientWidth,
+          elemento.scrollWidth,
+        ),
+      );
+    };
+    atualizar();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(atualizar);
+    observer.observe(elemento);
+    return () => observer.disconnect();
+  }, [chips.length]);
+
+  function selecionarProblema(slug: string, elemento: HTMLButtonElement) {
     setProblemaSelecionado(slug);
     setMostrarTodos(false);
     setCodigoAberto(null);
+    const movimentoReduzido =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    elemento.scrollIntoView?.({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: movimentoReduzido ? 'auto' : 'smooth',
+    });
   }
 
   async function copiarNome(item: RepertorioResumo) {
@@ -213,8 +266,10 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
   return (
     <>
       {repertorios.limitadoAoPlano && (
-        <div className="bg-accent-tint border-accent-subtle-border text-accent-subtle-text flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[12px] border px-3 py-2 text-[13px]">
-          <span>Grátis: 1 repertório por problema</span>
+        <div className="bg-accent-tint border-accent-subtle-border text-accent-subtle-text flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[12px] border px-3 py-2 text-[13px]">
+          <span className="min-w-0 break-words">
+            Grátis: 1 repertório por problema
+          </span>
           <Link
             to="/planos"
             className="focus-ring text-accent-text rounded-sm font-semibold"
@@ -225,9 +280,19 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
       )}
 
       <div
+        ref={faixaChips}
         role="group"
         aria-label="Filtrar por problema social"
-        className="-mx-[22px] flex gap-2 overflow-x-auto px-[22px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onScroll={(event) =>
+          setBordasRolagem(
+            bordasDaRolagem(
+              event.currentTarget.scrollLeft,
+              event.currentTarget.clientWidth,
+              event.currentTarget.scrollWidth,
+            ),
+          )
+        }
+        className={`flex w-full min-w-0 snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:snap-none lg:overflow-visible lg:[mask-image:none] ${classeMascara(bordasRolagem)}`}
       >
         {chips.map((chip) => {
           const selecionado = chip.slug === problemaSelecionado;
@@ -237,8 +302,10 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
               type="button"
               aria-pressed={selecionado}
               aria-label={`${chip.nome}, ${chip.total} repertórios`}
-              onClick={() => selecionarProblema(chip.slug)}
-              className={`focus-ring rounded-pill flex min-h-11 shrink-0 items-center gap-1.5 border px-3.5 text-[13px] whitespace-nowrap ${
+              onClick={(event) =>
+                selecionarProblema(chip.slug, event.currentTarget)
+              }
+              className={`focus-ring rounded-pill flex min-h-11 shrink-0 snap-start items-center gap-1.5 border px-3.5 text-[13px] whitespace-nowrap lg:snap-none ${
                 selecionado
                   ? 'border-accent bg-nav-active text-accent-outline-text font-semibold'
                   : 'border-control text-text-2 hover:border-border-hover bg-transparent'
@@ -255,9 +322,10 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
             </button>
           );
         })}
+        <span aria-hidden="true" className="w-1 shrink-0 lg:hidden" />
       </div>
 
-      <div className="border-border-subtle rounded-inner overflow-hidden border">
+      <div className="border-border-subtle rounded-inner w-full min-w-0 overflow-hidden border">
         {itensVisiveis.map((item) => (
           <RepertorioItem
             key={item.codigo}
@@ -275,7 +343,7 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
         {restantes > 0 ? (
           <button
             type="button"
@@ -290,7 +358,7 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
         <a
           href={linkVerTodos(problemas)}
           {...novaAba}
-          className="focus-ring text-accent-text flex min-h-11 items-center gap-1.5 rounded-sm text-[13px] font-semibold"
+          className="focus-ring text-accent-text flex min-h-11 min-w-0 items-center gap-1.5 rounded-sm text-[13px] font-semibold break-words"
         >
           Ver todos no Repertório
           <ExternalLink size={14} aria-hidden="true" />
@@ -321,13 +389,13 @@ function RepertorioItem({
   const painelId = `repertorio-tema-${item.codigo}`;
 
   return (
-    <article className="border-border-subtle border-t first:border-t-0">
+    <article className="border-border-subtle min-w-0 border-t first:border-t-0">
       <button
         type="button"
         aria-expanded={aberto}
         aria-controls={painelId}
         onClick={onAlternar}
-        className="focus-ring hover:bg-[#171925] flex min-h-11 w-full gap-3 p-3.5 text-left"
+        className="focus-ring hover:bg-[#171925] flex min-h-11 w-full min-w-0 gap-3 p-3.5 text-left"
       >
         <span
           className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] ${visual.classeTile}`}
@@ -364,7 +432,10 @@ function RepertorioItem({
       </button>
 
       {aberto && (
-        <div id={painelId} className="pr-3.5 pb-4 pl-[62px]">
+        <div
+          id={painelId}
+          className="min-w-0 pr-3.5 pb-4 pl-[62px] break-words"
+        >
           {item.lembreNaProva && (
             <div>
               <p className="text-text-3 text-[11px] font-semibold">
