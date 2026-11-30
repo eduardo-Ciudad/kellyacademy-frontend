@@ -1,16 +1,21 @@
 // @vitest-environment jsdom
 import { createElement } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { AccountSheet } from '@/components/layout/AccountSheet';
 import type { PlanoUsuario } from '@/types/api';
+import { rastrear } from '@/lib/eventos';
 
 const { planoState } = vi.hoisted(() => ({
   planoState: { dados: undefined as PlanoUsuario | undefined },
 }));
 
 vi.mock('@/hooks/usePlano', () => ({ usePlano: () => planoState }));
+vi.mock('@/lib/eventos', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/eventos')>()),
+  rastrear: vi.fn(),
+}));
 vi.mock('@/hooks/useMe', () => ({ useIsAdmin: () => ({ isAdmin: false }) }));
 vi.mock('@/hooks/useUsuario', () => ({
   useUsuario: () => ({ nome: 'Kelly Souza', iniciais: 'KS' }),
@@ -38,6 +43,7 @@ const planoGratis: PlanoUsuario = {
 afterEach(() => {
   cleanup();
   planoState.dados = undefined;
+  vi.clearAllMocks();
 });
 
 function renderSheet() {
@@ -74,5 +80,21 @@ describe('AccountSheet', () => {
     renderSheet();
     expect(screen.getByText('Carregando plano…')).not.toBeNull();
     expect(screen.queryByText('PRO')).toBeNull();
+  });
+
+  it('rastreia Planos apenas para o plano Grátis', () => {
+    planoState.dados = planoGratis;
+    renderSheet();
+    fireEvent.click(screen.getByRole('link', { name: 'Planos' }));
+    expect(rastrear).toHaveBeenCalledWith('upsell_clicado', {
+      origem: 'conta',
+    });
+
+    cleanup();
+    vi.clearAllMocks();
+    planoState.dados = { ...planoGratis, plano: 'PRO' };
+    renderSheet();
+    fireEvent.click(screen.getByRole('link', { name: 'Planos' }));
+    expect(rastrear).not.toHaveBeenCalled();
   });
 });
