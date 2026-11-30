@@ -32,7 +32,12 @@ import { api, ApiError } from '@/lib/api';
 import { temTrechoIlegivel } from '@/lib/transcricao';
 import { queryClient } from '@/lib/queryClient';
 import { rotuloTema } from '@/lib/temas';
-import type { OrigemRedacao, RedacaoResponse, TipoRedacao } from '@/types/api';
+import type {
+  OrigemRedacao,
+  PeriodoLimite,
+  RedacaoResponse,
+  TipoRedacao,
+} from '@/types/api';
 
 type EditorMode = 'editing' | 'submitting';
 type EditorBanner = {
@@ -74,10 +79,20 @@ export function Editor() {
   const [banner, setBanner] = useState<EditorBanner>();
   const [infoOpen, setInfoOpen] = useState(false);
   const [limitOpen, setLimitOpen] = useState(false);
-  const [limitData, setLimitData] = useState({ limite: 0, retryAfter: 0 });
+  const [limitData, setLimitData] = useState<{
+    limite: number;
+    retryAfter: number;
+    periodo: PeriodoLimite;
+    renovaEm?: string;
+  }>({
+    limite: 0,
+    retryAfter: 0,
+    periodo: 'DIA',
+    renovaEm: undefined,
+  });
   const sendingRef = useRef(false);
   const allowNavigationRef = useRef(false);
-  const { atingido, limite } = useCorrecoesHoje();
+  const { atingido, limite, periodo } = useCorrecoesHoje();
   const rascunho = useRascunho({ email, temaId, texto, tipo, origem });
   const words = countWords(texto);
   const characters = texto.length;
@@ -148,7 +163,12 @@ export function Editor() {
       if (error.status === 429) {
         const retryAfter = error.retryAfter ?? 0;
         void queryClient.invalidateQueries({ queryKey: correcoesHojeQueryKey });
-        setLimitData({ limite: error.limite ?? limite ?? 0, retryAfter });
+        setLimitData({
+          limite: error.limite ?? limite ?? 0,
+          retryAfter,
+          periodo: error.periodo ?? periodo ?? 'DIA',
+          renovaEm: error.renovaEm,
+        });
         setLimitOpen(true);
       } else if (error.status === 502) {
         void queryClient.invalidateQueries({ queryKey: correcoesHojeQueryKey });
@@ -464,6 +484,8 @@ export function Editor() {
         onOpenChange={setLimitOpen}
         limite={limitData.limite}
         retryAfter={limitData.retryAfter}
+        periodo={limitData.periodo}
+        renovaEm={limitData.renovaEm}
         recurso="CORRECAO"
       />
     </main>
