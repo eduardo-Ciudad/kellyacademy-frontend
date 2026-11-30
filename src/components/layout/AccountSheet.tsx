@@ -17,6 +17,7 @@ import { Link } from 'react-router-dom';
 import { useTour } from '@/features/tour/TourProvider';
 import { useIsAdmin } from '@/hooks/useMe';
 import { usePlano } from '@/hooks/usePlano';
+import { linkPlanos, rastrear } from '@/lib/eventos';
 import { rotuloPlano } from '@/lib/rotuloPlano';
 
 export function AccountSheet({
@@ -108,8 +109,11 @@ export function AccountSheet({
             <CorrecoesHojeCard mobile />
             <SoonItem icon={Route} label="Plano de estudo" />
             <Link
-              to="/planos"
-              onClick={() => onOpenChange(false)}
+              to={linkPlanos('conta')}
+              onClick={() => {
+                rastrear('upsell_clicado', { origem: 'conta' });
+                onOpenChange(false);
+              }}
               className="focus-ring bg-control text-text rounded-pill flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold"
             >
               <Crown size={18} aria-hidden="true" /> Planos
