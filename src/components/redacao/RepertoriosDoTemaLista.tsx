@@ -21,6 +21,8 @@ import {
   subtituloVisivel,
 } from '@/lib/repertoriosDoTema';
 import type { RepertorioResumo, RepertoriosDoTema } from '@/types/api';
+import { useUpsellVisto } from '@/hooks/useUpsellVisto';
+import { linkPlanos, rastrear } from '@/lib/eventos';
 
 type Props = {
   estado: 'carregando' | 'erro' | 'ok';
@@ -53,10 +55,7 @@ export function RepertoriosDoTemaLista({
       ) : estado === 'erro' ? (
         <Erro onTentarDeNovo={onTentarDeNovo} />
       ) : vazio || !dados ? (
-        <Vazio
-          temaTitulo={temaTitulo}
-          temaPersonalizado={temaPersonalizado}
-        />
+        <Vazio temaTitulo={temaTitulo} temaPersonalizado={temaPersonalizado} />
       ) : (
         <Conteudo dados={dados} />
       )}
@@ -124,7 +123,7 @@ function Erro({ onTentarDeNovo }: { onTentarDeNovo?: () => void }) {
       <button
         type="button"
         onClick={onTentarDeNovo}
-        className="focus-ring border-control text-text rounded-[12px] border px-3.5 text-[13px] font-semibold min-h-11"
+        className="focus-ring border-control text-text min-h-11 rounded-[12px] border px-3.5 text-[13px] font-semibold"
       >
         Tentar de novo
       </button>
@@ -179,6 +178,7 @@ function classeMascara({
 
 function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
   const { problemas, repertorios } = dados;
+  useUpsellVisto('editor', repertorios.limitadoAoPlano);
   const [problemaSelecionado, setProblemaSelecionado] = useState('todos');
   const [mostrarTodos, setMostrarTodos] = useState(false);
   const [codigoAberto, setCodigoAberto] = useState<string | null>(null);
@@ -199,9 +199,7 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
     : itensFiltrados.slice(0, 3);
   const restantes = itensFiltrados.length - itensVisiveis.length;
   const problemaDoLink =
-    problemaSelecionado === 'todos'
-      ? problemas[0]?.slug
-      : problemaSelecionado;
+    problemaSelecionado === 'todos' ? problemas[0]?.slug : problemaSelecionado;
 
   useEffect(
     () => () => {
@@ -271,7 +269,8 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
             Grátis: 1 repertório por problema
           </span>
           <Link
-            to="/planos"
+            to={linkPlanos('editor')}
+            onClick={() => rastrear('upsell_clicado', { origem: 'editor' })}
             className="focus-ring text-accent-text rounded-sm font-semibold"
           >
             Liberar todos com o Pro
@@ -292,7 +291,7 @@ function Conteudo({ dados }: { dados: RepertoriosDoTema }) {
             ),
           )
         }
-        className={`flex w-full min-w-0 snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:snap-none lg:overflow-visible lg:[mask-image:none] ${classeMascara(bordasRolagem)}`}
+        className={`flex w-full min-w-0 snap-x snap-proximity [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain lg:snap-none lg:flex-wrap lg:overflow-visible lg:[mask-image:none] [&::-webkit-scrollbar]:hidden ${classeMascara(bordasRolagem)}`}
       >
         {chips.map((chip) => {
           const selecionado = chip.slug === problemaSelecionado;
@@ -395,7 +394,7 @@ function RepertorioItem({
         aria-expanded={aberto}
         aria-controls={painelId}
         onClick={onAlternar}
-        className="focus-ring hover:bg-[#171925] flex min-h-11 w-full min-w-0 gap-3 p-3.5 text-left"
+        className="focus-ring flex min-h-11 w-full min-w-0 gap-3 p-3.5 text-left hover:bg-[#171925]"
       >
         <span
           className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] ${visual.classeTile}`}
