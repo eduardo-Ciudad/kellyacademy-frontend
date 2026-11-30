@@ -373,7 +373,7 @@ function UsoHoje({
 }) {
   return (
     <section className={`${cardClass} p-5 sm:p-6`}>
-      <Titulo>Uso de hoje</Titulo>
+      <Titulo>Uso</Titulo>
       <div className="mt-6 space-y-5">
         {data.usoHoje.map((item) => {
           const p = Math.min(100, percentualSeguro(item.usados, item.limite));
@@ -382,7 +382,8 @@ function UsoHoje({
               <div className="flex justify-between gap-3 text-sm">
                 <span className="text-text">{recursoLabel[item.recurso]}</span>
                 <span className="text-text-2 font-mono text-xs">
-                  {item.usados} / {item.limite}
+                  {item.usados} / {item.limite} /{' '}
+                  {item.periodo === 'MES' ? 'mês' : 'dia'}
                 </span>
               </div>
               <div className="bg-control mt-2 h-1.5 overflow-hidden rounded-full">
@@ -701,7 +702,7 @@ function ZerarDialog({
     try {
       await mutation.mutateAsync(id);
       setOpen(false);
-      onFeedback('Cota de hoje zerada.');
+      onFeedback('Cota zerada (dia e mês).');
     } catch (error) {
       setErro(mensagemErroAdmin(error));
     }
