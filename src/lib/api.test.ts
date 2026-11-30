@@ -1,10 +1,41 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
+  api,
   JULIA_TIMEOUT_MS,
   recursoProDoErro,
   timeoutPara,
 } from '@/lib/api';
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('api', () => {
+  it('copia periodo e renovaEm do ProblemDetail para ApiError', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            detail: 'Limite atingido.',
+            periodo: 'MES',
+            renovaEm: '2026-12-01T03:00:00Z',
+          }),
+          {
+            status: 429,
+            headers: { 'Content-Type': 'application/problem+json' },
+          },
+        ),
+      ),
+    );
+
+    await expect(api('/usuarios/me/correcoes-hoje')).rejects.toMatchObject({
+      periodo: 'MES',
+      renovaEm: '2026-12-01T03:00:00Z',
+    });
+  });
+});
 
 describe('timeoutPara', () => {
   it('usa 75 segundos no envio da Júlia', () => {
