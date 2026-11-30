@@ -71,7 +71,12 @@ export type AdminUsuarioDetalhe = {
   } | null;
   concessaoPro: ConcessaoPro | null;
   concessoes: ConcessaoPro[];
-  usoHoje: { recurso: RecursoIAAdmin; usados: number; limite: number }[];
+  usoHoje: {
+    recurso: RecursoIAAdmin;
+    usados: number;
+    limite: number;
+    periodo: 'DIA' | 'MES';
+  }[];
   julia: { conversas: number; mensagens: number };
   redacoes: {
     id: string;
