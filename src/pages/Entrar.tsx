@@ -236,7 +236,7 @@ export function Entrar() {
             </Link>
           </p>
           <span className="text-text-3 text-center text-[13px] lg:hidden">
-            3 correções grátis por dia
+            4 correções grátis por mês
           </span>
         </div>
       </form>
