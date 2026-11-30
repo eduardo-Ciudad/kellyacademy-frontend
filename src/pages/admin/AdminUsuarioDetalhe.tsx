@@ -382,7 +382,7 @@ function UsoHoje({
               <div className="flex justify-between gap-3 text-sm">
                 <span className="text-text">{recursoLabel[item.recurso]}</span>
                 <span className="text-text-2 font-mono text-xs">
-                  {item.usados} / {item.limite} /{' '}
+                  {item.usados} / {item.limite} por{' '}
                   {item.periodo === 'MES' ? 'mês' : 'dia'}
                 </span>
               </div>
