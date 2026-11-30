@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/Input';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { pagamentoHabilitado } from '@/lib/assinatura';
+import { linkPlanos, origemDaUrl } from '@/lib/eventos';
 import { usePageMeta } from '@/lib/usePageMeta';
 import type {
   CadastroRequest,
@@ -63,7 +64,10 @@ export function CriarConta() {
   const { login } = useAuth();
   const planoProSolicitado =
     pagamentoHabilitado && searchParams.get('plano') === 'pro';
-  const destinoEntrar = planoProSolicitado ? '/entrar?plano=pro' : '/entrar';
+  const origem = origemDaUrl(searchParams);
+  const destinoEntrar = planoProSolicitado
+    ? `/entrar?plano=pro&origem=${origem}`
+    : '/entrar';
   const [formError, setFormError] = useState<string>();
   const [emailPendente, setEmailPendente] = useState<string>();
   const [emailReenviado, setEmailReenviado] = useState(false);
@@ -134,7 +138,9 @@ export function CriarConta() {
         },
         payload.nome,
       );
-      void navigate(planoProSolicitado ? '/planos' : '/', { replace: true });
+      void navigate(planoProSolicitado ? linkPlanos(origem) : '/', {
+        replace: true,
+      });
     } catch {
       toast.success('Conta criada. Entre para continuar.');
       void navigate(destinoEntrar, {
