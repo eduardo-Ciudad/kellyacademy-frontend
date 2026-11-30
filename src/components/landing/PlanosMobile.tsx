@@ -14,6 +14,7 @@ import {
 } from '@/components/landing/data/planos';
 import { useAuth } from '@/lib/auth';
 import { acaoBotaoPro, pagamentoHabilitado } from '@/lib/assinatura';
+import { rastrear } from '@/lib/eventos';
 
 export function PlanosMobile({
   ciclo,
@@ -186,13 +187,21 @@ function PlanoCard({ tipo, ciclo }: { tipo: 'gratis' | 'pro'; ciclo: Ciclo }) {
         ))}
       </ul>
       {pro && acaoPro === 'em-breve' ? (
-        <div data-plan-action className="bg-control text-text-2 mt-auto flex min-h-12 items-center justify-center rounded-full px-4 text-center text-[14px] font-semibold">
+        <div
+          data-plan-action
+          className="bg-control text-text-2 mt-auto flex min-h-12 items-center justify-center rounded-full px-4 text-center text-[14px] font-semibold"
+        >
           Assinatura disponível em breve
         </div>
       ) : (
         <Link
           data-plan-action
           to={pro ? acaoPro : planos.gratis.destino}
+          onClick={
+            pro
+              ? () => rastrear('upsell_clicado', { origem: 'landing' })
+              : undefined
+          }
           className={`focus-ring mt-auto flex min-h-12 items-center justify-center rounded-full border px-4 text-center text-[14px] font-semibold transition-colors motion-reduce:transition-none ${pro ? 'border-accent bg-accent active:bg-accent-hover text-white' : 'text-text active:bg-surface-2 border-[#3a3b3c]'}`}
         >
           {pro ? 'Assinar Pro' : planos.gratis.botao}
@@ -211,7 +220,10 @@ function PrecoGratis() {
           {planos.gratis.sufixo}
         </span>
       </p>
-      <p data-plan-support className="text-text-3 mt-2 h-6 text-[11px] leading-6">
+      <p
+        data-plan-support
+        className="text-text-3 mt-2 h-6 text-[11px] leading-6"
+      >
         sem cartão
       </p>
     </>
