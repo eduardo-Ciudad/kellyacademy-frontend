@@ -18,16 +18,16 @@ describe('preço anual do Pro', () => {
 describe('conteúdo dos planos', () => {
   it('mantém as listas de benefícios aprovadas', () => {
     expect(planos.gratis.itens).toEqual([
-      '3 correções por dia',
-      '2 transcrições de redação por foto por dia',
+      '4 correções por mês',
+      '2 transcrições de redação por foto por mês',
       'Banco de temas oficiais do ENEM',
       'Repertório essencial: um por problema social',
       'Histórico e evolução por competência',
     ]);
     expect(planos.pro.itens).toEqual([
       'Tudo do plano Grátis',
-      '10 correções por dia',
-      '10 transcrições por foto por dia',
+      '3 correções por dia',
+      '3 transcrições por foto por dia',
       'Repertório completo, em todos os eixos',
       'Possíveis temas do ENEM 2026',
       'Assistente Júlia: tire dúvidas sobre cada correção',
@@ -48,16 +48,16 @@ describe('conteúdo dos planos', () => {
     expect(
       planos.pro.itens.some((item) => item.includes('Assistente Júlia')),
     ).toBe(true);
-    expect(planos.pro.itens).toContain('10 correções por dia');
+    expect(planos.pro.itens).toContain('3 correções por dia');
   });
 
   it('mantém as sete linhas corretas no comparativo', () => {
     expect(linhasComparativo).toEqual([
-      { nome: 'Correções por dia', gratis: '3 por dia', pro: '10 por dia' },
+      { nome: 'Correções', gratis: '4 por mês', pro: '3 por dia' },
       {
         nome: 'Transcrição de redação por foto',
-        gratis: '2 por dia',
-        pro: '10 por dia',
+        gratis: '2 por mês',
+        pro: '3 por dia',
       },
       { nome: 'Banco de temas oficiais do ENEM', gratis: true, pro: true },
       { nome: 'Possíveis temas do ENEM 2026', gratis: false, pro: true },
