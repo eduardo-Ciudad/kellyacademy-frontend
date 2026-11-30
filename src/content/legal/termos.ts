@@ -40,8 +40,8 @@ export const termos: LegalDoc = {
       id: 'planos',
       title: 'Planos, assinatura e limites de uso',
       paragraphs: [
-        'O plano Grátis tem limites diários de correções e transcrições exibidos na plataforma.',
-        'O plano Pro é uma assinatura com renovação automática. O preço, o ciclo de cobrança e o que está incluído, como limites diários maiores, repertório completo, possíveis temas do ENEM e a assistente Júlia, são exibidos na página de planos e no checkout antes do pagamento.',
+        'O plano Grátis tem limites mensais de correções e transcrições exibidos na plataforma.',
+        'O plano Pro é uma assinatura com renovação automática. O preço, o ciclo de cobrança e o que está incluído, como limites de uso diários, repertório completo, possíveis temas do ENEM e a assistente Júlia, são exibidos na página de planos e no checkout antes do pagamento.',
         'O pagamento é feito por cartão e processado pelo Stripe. A Kelly Academy não recebe nem guarda o número do seu cartão.',
       ],
     },
