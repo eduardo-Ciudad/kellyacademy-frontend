@@ -406,10 +406,12 @@ function AiUsage({ data }: { data: AdminVisaoGeral }) {
           </dd>
         </div>
         <div>
-          <dt className="text-text-3 text-xs">Usuários que bateram a cota</dt>
-          <span className="text-text-3 mt-1 block text-[10px]">
-            Grátis no mês · Pro no dia
-          </span>
+          <dt className="text-text-3 text-xs">
+            Usuários que bateram a cota
+            <span className="text-text-3 mt-1 block text-[10px]">
+              Grátis no mês · Pro no dia
+            </span>
+          </dt>
           <dd className="text-text mt-2 font-mono text-sm">
             {numberFormatter.format(data.usuariosNoLimiteHoje)}
           </dd>
