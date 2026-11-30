@@ -20,4 +20,10 @@ describe('useUpsellVisto', () => {
     render(createElement(Teste, { ativo: false }));
     expect(rastrear).not.toHaveBeenCalled();
   });
+  it('dispara novamente depois de ficar inativo', () => {
+    const view = render(createElement(Teste));
+    view.rerender(createElement(Teste, { ativo: false }));
+    view.rerender(createElement(Teste));
+    expect(rastrear).toHaveBeenCalledTimes(2);
+  });
 });
