@@ -127,7 +127,13 @@ export function OverviewContent({
   );
 }
 
-function KpiGrid({ data, periodo }: { data: AdminVisaoGeral; periodo: number }) {
+function KpiGrid({
+  data,
+  periodo,
+}: {
+  data: AdminVisaoGeral;
+  periodo: number;
+}) {
   const proShare = percentualSeguro(data.assinantesPro, data.totalUsuarios);
   const kpis = [
     {
@@ -167,7 +173,9 @@ function KpiGrid({ data, periodo }: { data: AdminVisaoGeral; periodo: number }) 
         const content = (
           <>
             <div className="flex items-start justify-between gap-3">
-              <span className="text-text-2 text-sm font-medium">{kpi.label}</span>
+              <span className="text-text-2 text-sm font-medium">
+                {kpi.label}
+              </span>
               {kpi.to ? (
                 <ArrowUpRight
                   size={17}
@@ -176,7 +184,7 @@ function KpiGrid({ data, periodo }: { data: AdminVisaoGeral; periodo: number }) 
                 />
               ) : null}
             </div>
-            <strong className="text-text mt-5 block font-display text-[38px] leading-none font-light tracking-[-0.035em]">
+            <strong className="text-text font-display mt-5 block text-[38px] leading-none font-light tracking-[-0.035em]">
               {kpi.value}
             </strong>
             <p className="text-text-3 mt-4 min-h-10 text-[13px] leading-5">
@@ -251,7 +259,10 @@ function DailyChart({ data }: { data: AdminVisaoGeral['serieDiaria'] }) {
           ))}
         </div>
       </div>
-      <div className="mt-5 h-[270px] min-w-0" onMouseLeave={() => setActiveIndex(null)}>
+      <div
+        className="mt-5 h-[270px] min-w-0"
+        onMouseLeave={() => setActiveIndex(null)}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
@@ -292,7 +303,11 @@ function DailyChart({ data }: { data: AdminVisaoGeral['serieDiaria'] }) {
                 fontSize: 11,
               }}
             />
-            <Bar dataKey={metric} radius={[5, 5, 2, 2]} isAnimationActive={false}>
+            <Bar
+              dataKey={metric}
+              radius={[5, 5, 2, 2]}
+              isAnimationActive={false}
+            >
               {data.map((item, index) => (
                 <Cell
                   key={item.data}
@@ -351,7 +366,10 @@ function AiUsage({ data }: { data: AdminVisaoGeral }) {
       </p>
       <div className="mt-7 space-y-6">
         {data.usoIaHoje.map((item) => {
-          const percentage = Math.min(100, percentualSeguro(item.usados, item.teto));
+          const percentage = Math.min(
+            100,
+            percentualSeguro(item.usados, item.teto),
+          );
           const warning = percentage > 80;
           return (
             <div key={item.recurso}>
@@ -389,6 +407,9 @@ function AiUsage({ data }: { data: AdminVisaoGeral }) {
         </div>
         <div>
           <dt className="text-text-3 text-xs">Usuários que bateram a cota</dt>
+          <span className="text-text-3 mt-1 block text-[10px]">
+            Grátis no mês · Pro no dia
+          </span>
           <dd className="text-text mt-2 font-mono text-sm">
             {numberFormatter.format(data.usuariosNoLimiteHoje)}
           </dd>
@@ -459,12 +480,16 @@ function CompetencyAverages({
                 {item.media !== null ? (
                   <div
                     className={`h-full rounded-full ${highlighted ? 'bg-warning' : 'bg-accent'}`}
-                    style={{ width: `${Math.min(100, (item.media / 200) * 100)}%` }}
+                    style={{
+                      width: `${Math.min(100, (item.media / 200) * 100)}%`,
+                    }}
                   />
                 ) : null}
               </div>
               <span className="text-text text-right font-mono text-xs">
-                {item.media === null ? '—' : decimalFormatter.format(item.media)}
+                {item.media === null
+                  ? '—'
+                  : decimalFormatter.format(item.media)}
               </span>
             </div>
           );
@@ -505,7 +530,7 @@ function RecentUsers({ users }: { users: AdminUsuarioResumo[] }) {
             to={`/admin/usuarios/${encodeURIComponent(user.id)}`}
             className="focus-ring hover:bg-surface-2 rounded-inner grid min-h-[68px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 transition-colors"
           >
-            <span className="bg-nav-active text-accent-text flex size-10 items-center justify-center rounded-full font-display text-sm font-medium">
+            <span className="bg-nav-active text-accent-text font-display flex size-10 items-center justify-center rounded-full text-sm font-medium">
               {user.nome.trim().charAt(0).toUpperCase() || '?'}
             </span>
             <span className="min-w-0">
@@ -607,7 +632,9 @@ function AttentionRow({
         className={`mt-1.5 size-2.5 shrink-0 rounded-full ${tone === 'success' ? 'bg-success' : 'bg-warning'}`}
       />
       <span className="min-w-0">
-        <strong className="text-text block text-sm font-semibold">{title}</strong>
+        <strong className="text-text block text-sm font-semibold">
+          {title}
+        </strong>
         <span className="text-text-3 mt-1 block text-xs">{description}</span>
       </span>
     </div>
