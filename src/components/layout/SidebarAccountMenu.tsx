@@ -16,6 +16,7 @@ import {
 import { Link } from 'react-router-dom';
 import { useIsAdmin } from '@/hooks/useMe';
 import { usePlano } from '@/hooks/usePlano';
+import { linkPlanos, rastrear } from '@/lib/eventos';
 import { rotuloPlano, seloPlano } from '@/lib/rotuloPlano';
 
 type SidebarAccountMenuProps = {
@@ -97,8 +98,11 @@ export function SidebarAccountMenu({
           <div className="bg-control my-1 h-px" />
           <MenuLink
             ref={setItemRef(0)}
-            to="/planos"
-            onClick={() => closeMenu()}
+            to={linkPlanos('conta')}
+            onClick={() => {
+              rastrear('upsell_clicado', { origem: 'conta' });
+              closeMenu();
+            }}
           >
             <Crown size={17} aria-hidden="true" />
             <span className="flex-1">Planos</span>
