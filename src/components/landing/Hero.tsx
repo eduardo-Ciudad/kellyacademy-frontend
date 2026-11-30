@@ -34,9 +34,7 @@ export function Hero() {
     >
       <HeroShaderBg />
 
-      <motion.div
-        className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col items-center text-center"
-      >
+      <motion.div className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col items-center text-center">
         <motion.p
           variants={heroContentVariants}
           {...motionProps}
@@ -87,7 +85,7 @@ export function Hero() {
           {...motionProps}
           className="desk:w-auto desk:text-small mt-[18px] w-full text-center font-mono text-xs text-white/60"
         >
-          3 correções grátis por dia · sem cartão
+          4 correções grátis por mês · sem cartão
         </motion.p>
       </motion.div>
     </section>
