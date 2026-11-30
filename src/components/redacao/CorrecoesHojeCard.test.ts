@@ -5,10 +5,16 @@ import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CorrecoesHojeCard } from '@/components/redacao/CorrecoesHojeCard';
 
-const uso = vi.hoisted(() => ({
+const uso = vi.hoisted<{
+  usadas: number;
+  limite: number;
+  periodo: 'DIA' | 'MES' | undefined;
+  isLoading: boolean;
+  isError: boolean;
+}>(() => ({
   usadas: 2,
   limite: 4,
-  periodo: 'MES' as 'DIA' | 'MES' | undefined,
+  periodo: 'MES',
   isLoading: false,
   isError: false,
 }));
