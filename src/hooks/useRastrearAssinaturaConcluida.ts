@@ -10,9 +10,9 @@ type CheckoutPendente = {
   em: number;
 };
 
-export function useRastrearAssinaturaConcluida(plano?: string) {
+export function useRastrearAssinaturaConcluida(confirmado: boolean) {
   useEffect(() => {
-    if (plano !== 'PRO') return;
+    if (!confirmado) return;
 
     try {
       const salvo = sessionStorage.getItem(CHECKOUT_PENDENTE_KEY);
@@ -40,5 +40,5 @@ export function useRastrearAssinaturaConcluida(plano?: string) {
         // Storage may be unavailable.
       }
     }
-  }, [plano]);
+  }, [confirmado]);
 }
