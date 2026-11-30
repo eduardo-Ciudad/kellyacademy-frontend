@@ -1,16 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { correcoesHojeQueryKey } from '@/hooks/useCorrecoesHoje';
 import { usoHojeQueryKey } from '@/hooks/useUsoHoje';
 import { planoQueryKey } from '@/hooks/usePlano';
 import { repertoriosQueryKey } from '@/hooks/useRepertorios';
 import { usuarioQueryKey } from '@/hooks/useUsuario';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { useRastrearAssinaturaConcluida } from '@/hooks/useRastrearAssinaturaConcluida';
 
 export function AssinaturaSucesso() {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  useRastrearAssinaturaConcluida(searchParams.has('session_id'));
 
   usePageMeta({
     title: 'Assinatura confirmada — Kelly Academy',
