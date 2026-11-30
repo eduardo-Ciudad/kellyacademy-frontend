@@ -35,7 +35,7 @@ export function Planos() {
   const checkout = useIniciarCheckout();
   const portal = useAbrirPortal();
   const plano = usePlano();
-  useRastrearAssinaturaConcluida(plano.plano);
+  useRastrearAssinaturaConcluida(plano.plano === 'PRO');
   const anual = ciclo === 'anual';
   const precoMensal = anual
     ? PRECO_PRO_ANUAL.mensalComDesconto
