@@ -20,6 +20,7 @@ import { useUsuario } from '@/hooks/useUsuario';
 import { ApiError } from '@/lib/api';
 import { comprimirImagem, FotoInvalidaError, MAX_FOTOS } from '@/lib/imagem';
 import { rotuloTema } from '@/lib/temas';
+import type { PeriodoLimite } from '@/types/api';
 
 const ETAPAS_LEITURA = [
   'Fotos enviadas',
@@ -85,7 +86,17 @@ export function Transcricao() {
   const [aviso, setAviso] = useState<AvisoCaptura>();
   const [texto, setTexto] = useState('');
   const [limiteOpen, setLimiteOpen] = useState(false);
-  const [limiteData, setLimiteData] = useState({ limite: 0, retryAfter: 0 });
+  const [limiteData, setLimiteData] = useState<{
+    limite: number;
+    retryAfter: number;
+    periodo: PeriodoLimite;
+    renovaEm?: string;
+  }>({
+    limite: 0,
+    retryAfter: 0,
+    periodo: 'DIA',
+    renovaEm: undefined,
+  });
   const [descartarOpen, setDescartarOpen] = useState(false);
   const [substituirOpen, setSubstituirOpen] = useState(false);
   const allowNavigation = useRef(false);
@@ -182,6 +193,8 @@ export function Transcricao() {
         setLimiteData({
           limite: error.limite ?? uso.limite ?? 0,
           retryAfter: error.retryAfter ?? 0,
+          periodo: error.periodo ?? uso.periodo ?? 'DIA',
+          renovaEm: error.renovaEm,
         });
         setLimiteOpen(true);
       } else if (error.status === 503)
@@ -364,6 +377,7 @@ export function Transcricao() {
         aviso={aviso}
         restantes={uso.restantes}
         atingido={uso.atingido}
+        periodo={uso.periodo}
         linkEditor={editor}
         onAdicionar={(files) => void processar(files)}
         onTrocar={(i, file) => void processar([file], i)}
@@ -375,6 +389,8 @@ export function Transcricao() {
         onOpenChange={setLimiteOpen}
         limite={limiteData.limite}
         retryAfter={limiteData.retryAfter}
+        periodo={limiteData.periodo}
+        renovaEm={limiteData.renovaEm}
         recurso="TRANSCRICAO"
         onDigitar={() => {
           allowNavigation.current = true;
