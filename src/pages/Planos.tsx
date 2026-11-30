@@ -16,19 +16,26 @@ import { Button } from '@/components/ui/Button';
 import { useAbrirPortal } from '@/hooks/useAbrirPortal';
 import { useIniciarCheckout } from '@/hooks/useIniciarCheckout';
 import { planoQueryKey, usePlano } from '@/hooks/usePlano';
+import {
+  CHECKOUT_PENDENTE_KEY,
+  useRastrearAssinaturaConcluida,
+} from '@/hooks/useRastrearAssinaturaConcluida';
 import { cicloParaCheckout, pagamentoHabilitado } from '@/lib/assinatura';
+import { origemDaUrl, rastrear } from '@/lib/eventos';
 import { usePageMeta } from '@/lib/usePageMeta';
 
 export function Planos() {
   const [ciclo, setCiclo] = useState<Ciclo>('mensal');
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSearchParams = useRef(searchParams);
+  const origem = useRef(origemDaUrl(searchParams)).current;
   const queryClient = useQueryClient();
   const initialQueryClient = useRef(queryClient);
   const initialSetSearchParams = useRef(setSearchParams);
   const checkout = useIniciarCheckout();
   const portal = useAbrirPortal();
   const plano = usePlano();
+  useRastrearAssinaturaConcluida(plano.plano);
   const anual = ciclo === 'anual';
   const precoMensal = anual
     ? PRECO_PRO_ANUAL.mensalComDesconto
@@ -38,7 +45,17 @@ export function Planos() {
 
   useEffect(() => {
     const mountedSearchParams = initialSearchParams.current;
-    if (mountedSearchParams.get('portal') !== 'retorno') return;
+    rastrear('planos_visto', { origem });
+
+    const nextSearchParams = new URLSearchParams(mountedSearchParams);
+    nextSearchParams.delete('origem');
+    const retornoDoPortal = mountedSearchParams.get('portal') === 'retorno';
+    if (retornoDoPortal) nextSearchParams.delete('portal');
+    if (nextSearchParams.toString() !== mountedSearchParams.toString()) {
+      initialSetSearchParams.current(nextSearchParams, { replace: true });
+    }
+
+    if (!retornoDoPortal) return;
 
     const mountedQueryClient = initialQueryClient.current;
     void mountedQueryClient.invalidateQueries({ queryKey: planoQueryKey });
@@ -49,15 +66,24 @@ export function Planos() {
       void mountedQueryClient.invalidateQueries({ queryKey: planoQueryKey });
     }, 8_000);
 
-    const nextSearchParams = new URLSearchParams(mountedSearchParams);
-    nextSearchParams.delete('portal');
-    initialSetSearchParams.current(nextSearchParams, { replace: true });
-
     return () => {
       window.clearTimeout(timeout3s);
       window.clearTimeout(timeout8s);
     };
-  }, []);
+  }, [origem]);
+
+  function iniciarAssinatura() {
+    rastrear('checkout_iniciado', { ciclo, origem });
+    try {
+      sessionStorage.setItem(
+        CHECKOUT_PENDENTE_KEY,
+        JSON.stringify({ ciclo, origem, em: Date.now() }),
+      );
+    } catch {
+      // Storage may be unavailable; checkout must continue.
+    }
+    checkout.mutate(cicloParaCheckout(ciclo));
+  }
 
   return (
     <div className="px-5 pt-5 pb-8 lg:px-0 lg:pt-0">
@@ -214,7 +240,7 @@ export function Planos() {
                 <Button
                   className="w-full"
                   loading={checkout.isLoading}
-                  onClick={() => checkout.mutate(cicloParaCheckout(ciclo))}
+                  onClick={iniciarAssinatura}
                 >
                   <Crown size={17} aria-hidden="true" /> Assinar Pro
                 </Button>
@@ -227,9 +253,7 @@ export function Planos() {
           }
         />
       </div>
-      {!plano.isLoading &&
-      !plano.ehPro &&
-      pagamentoHabilitado ? (
+      {!plano.isLoading && !plano.ehPro && pagamentoHabilitado ? (
         <div className="mt-4 text-center">
           <button
             type="button"
