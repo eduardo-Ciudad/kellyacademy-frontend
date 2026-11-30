@@ -9,7 +9,9 @@ import { RepertorioDetalheSheet } from '@/components/repertorio/RepertorioDetalh
 import { RepertorioSkeleton } from '@/components/repertorio/RepertorioSkeleton';
 import { Button } from '@/components/ui/Button';
 import { useMacroeixos, useRepertorios } from '@/hooks/useRepertorios';
+import { useUpsellVisto } from '@/hooks/useUpsellVisto';
 import { ApiError } from '@/lib/api';
+import { linkPlanos, rastrear } from '@/lib/eventos';
 import {
   filtrosParaParams,
   FUNCAO_ARGUMENTATIVA_LABELS,
@@ -43,6 +45,7 @@ export function Repertorio() {
   const total = repertoriosQuery.data?.pages[0]?.totalItens;
   const limitadoAoPlano =
     repertoriosQuery.data?.pages[0]?.limitadoAoPlano === true;
+  useUpsellVisto('repertorio', limitadoAoPlano);
 
   useEffect(() => {
     setBusca((atual) =>
@@ -155,7 +158,11 @@ export function Repertorio() {
       {limitadoAoPlano && (
         <div className="bg-accent-tint border-accent-outline text-text-body rounded-inner mt-4 border px-4 py-3 text-sm leading-6">
           No plano Grátis você vê um repertório por problema social.{' '}
-          <Link to="/planos" className="text-accent-text font-semibold">
+          <Link
+            to={linkPlanos('repertorio')}
+            onClick={() => rastrear('upsell_clicado', { origem: 'repertorio' })}
+            className="text-accent-text font-semibold"
+          >
             Liberar todos com o Pro
           </Link>
         </div>
