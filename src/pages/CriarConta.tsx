@@ -216,7 +216,7 @@ export function CriarConta() {
             Crie sua conta
           </h1>
           <p className="text-text-2 text-base leading-[1.5]">
-            Grátis, com 3 correções por dia.
+            Grátis, com 4 correções por mês.
           </p>
         </div>
 
@@ -351,7 +351,7 @@ export function CriarConta() {
             </Link>
           </p>
           <span className="text-text-3 text-center text-[13px] lg:hidden">
-            3 correções grátis por dia
+            4 correções grátis por mês
           </span>
         </div>
       </form>
