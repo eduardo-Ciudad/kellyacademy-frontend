@@ -20,7 +20,7 @@ describe('acaoBotaoPro', () => {
 
   it('leva o visitante ao cadastro Pro quando pagamentos estão ligados', () => {
     expect(acaoBotaoPro({ pagamentoHabilitado: true, logado: false })).toBe(
-      '/criar-conta?plano=pro',
+      '/criar-conta?plano=pro&origem=landing',
     );
   });
 
