@@ -2,7 +2,8 @@ import { api } from '@/lib/api';
 import type { Ciclo } from '@/components/landing/data/planos';
 
 export type CicloCheckout = 'MENSAL' | 'ANUAL';
-export type AcaoBotaoPro = 'em-breve' | '/criar-conta?plano=pro' | '/planos';
+export type AcaoBotaoPro =
+  'em-breve' | '/criar-conta?plano=pro&origem=landing' | '/planos';
 
 export const CODIGO_SEM_CLIENTE_PAGAMENTO = 'SEM_CLIENTE_PAGAMENTO';
 
@@ -17,7 +18,7 @@ export function acaoBotaoPro({
   logado: boolean;
 }): AcaoBotaoPro {
   if (!pagamentoHabilitado) return 'em-breve';
-  return logado ? '/planos' : '/criar-conta?plano=pro';
+  return logado ? '/planos' : '/criar-conta?plano=pro&origem=landing';
 }
 
 export function cicloParaCheckout(ciclo: Ciclo): CicloCheckout {
