@@ -24,7 +24,7 @@ export function CtaFinalMobile() {
           Corrigir minha primeira redação →
         </Link>
         <p className="text-text-3 mt-[18px] font-mono text-xs">
-          3 correções por dia · sem cartão
+          4 correções grátis por mês · sem cartão
         </p>
       </Reveal>
     </section>
