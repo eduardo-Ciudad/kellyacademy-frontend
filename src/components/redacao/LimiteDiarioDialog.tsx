@@ -3,6 +3,8 @@ import { Check, Timer } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import type { PeriodoLimite, RecursoIA } from '@/types/api';
+import { useUpsellVisto } from '@/hooks/useUpsellVisto';
+import { linkPlanos, rastrear } from '@/lib/eventos';
 
 function formatRemaining(seconds: number) {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
@@ -43,6 +45,8 @@ export function LimiteDiarioDialog({
   const navigate = useNavigate();
   const transcricao = recurso === 'TRANSCRICAO';
   const mensal = periodo === 'MES';
+  const origem = transcricao ? 'limite_transcricao' : 'limite_correcao';
+  useUpsellVisto(origem, open && mensal);
   const recursoPlural = transcricao ? 'transcrições' : 'correções';
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -117,7 +121,10 @@ export function LimiteDiarioDialog({
               <Button
                 variant="secondary"
                 className="h-[52px] w-full text-base"
-                onClick={() => void navigate('/planos')}
+                onClick={() => {
+                  rastrear('upsell_clicado', { origem });
+                  void navigate(linkPlanos(origem));
+                }}
               >
                 Conhecer o Pro
               </Button>
