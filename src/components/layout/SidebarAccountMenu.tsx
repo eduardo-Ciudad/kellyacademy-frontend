@@ -100,7 +100,9 @@ export function SidebarAccountMenu({
             ref={setItemRef(0)}
             to={linkPlanos('conta')}
             onClick={() => {
-              rastrear('upsell_clicado', { origem: 'conta' });
+              if (dados?.plano === 'GRATIS') {
+                rastrear('upsell_clicado', { origem: 'conta' });
+              }
               closeMenu();
             }}
           >
