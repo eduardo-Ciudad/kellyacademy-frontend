@@ -14,7 +14,10 @@ describe('planoLibera', () => {
       plano: 'GRATIS',
       origem: null,
       concessao: null,
-      limites: { correcoesPorDia: 3, transcricoesPorDia: 2 },
+      limites: {
+        correcoes: { quantidade: 4, periodo: 'MES' },
+        transcricoes: { quantidade: 2, periodo: 'MES' },
+      },
       recursos: [],
       assinatura: null,
     };
@@ -30,7 +33,10 @@ describe('planoLibera', () => {
       plano: 'PRO',
       origem: 'ASSINATURA',
       concessao: null,
-      limites: { correcoesPorDia: 10, transcricoesPorDia: 10 },
+      limites: {
+        correcoes: { quantidade: 3, periodo: 'DIA' },
+        transcricoes: { quantidade: 3, periodo: 'DIA' },
+      },
       recursos,
       assinatura: null,
     };
