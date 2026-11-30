@@ -1,6 +1,7 @@
 import { clearStoredSession, getStoredSession } from '@/lib/session';
 import type {
   MotivoImagemInvalida,
+  PeriodoLimite,
   ProblemDetail,
   RecursoIA,
   RecursoPro,
@@ -37,6 +38,8 @@ export class ApiError extends Error {
   retryAfter?: number;
   limite?: number;
   recurso?: RecursoIA | RecursoPro;
+  periodo?: PeriodoLimite;
+  renovaEm?: string;
   motivo?: MotivoImagemInvalida;
 
   constructor(options: {
@@ -48,6 +51,8 @@ export class ApiError extends Error {
     retryAfter?: number;
     limite?: number;
     recurso?: RecursoIA | RecursoPro;
+    periodo?: PeriodoLimite;
+    renovaEm?: string;
     motivo?: MotivoImagemInvalida;
   }) {
     super(options.detail);
@@ -60,6 +65,8 @@ export class ApiError extends Error {
     this.retryAfter = options.retryAfter;
     this.limite = options.limite;
     this.recurso = options.recurso;
+    this.periodo = options.periodo;
+    this.renovaEm = options.renovaEm;
     this.motivo = options.motivo;
   }
 }
@@ -158,6 +165,8 @@ export async function api<T>(
         retryAfter: Number.isNaN(retryAfter) ? undefined : retryAfter,
         limite: problem.limite,
         recurso: problem.recurso,
+        periodo: problem.periodo,
+        renovaEm: problem.renovaEm,
         motivo: problem.motivo,
       });
     }
