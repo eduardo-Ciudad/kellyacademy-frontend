@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { SidebarAccountMenu } from '@/components/layout/SidebarAccountMenu';
 import { nomeDoUsuario } from '@/hooks/useUsuario';
 import type { PlanoUsuario } from '@/types/api';
+import { rastrear } from '@/lib/eventos';
 
 const { adminState, planoState } = vi.hoisted(() => ({
   adminState: { isAdmin: false },
@@ -15,6 +16,10 @@ const { adminState, planoState } = vi.hoisted(() => ({
 
 vi.mock('@/hooks/useMe', () => ({ useIsAdmin: () => adminState }));
 vi.mock('@/hooks/usePlano', () => ({ usePlano: () => planoState }));
+vi.mock('@/lib/eventos', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/eventos')>()),
+  rastrear: vi.fn(),
+}));
 
 const planoGratis: PlanoUsuario = {
   plano: 'GRATIS',
@@ -43,6 +48,7 @@ afterEach(() => {
   cleanup();
   adminState.isAdmin = false;
   planoState.dados = undefined;
+  vi.clearAllMocks();
 });
 
 function renderMenu(
@@ -86,6 +92,25 @@ describe('SidebarAccountMenu', () => {
     expect(screen.getByText('PRO')).not.toBeNull();
     await user.click(button);
     expect(screen.getByRole('menuitem', { name: 'PlanosPro' })).not.toBeNull();
+  });
+
+  it('rastreia Planos apenas para o plano Grátis', async () => {
+    const user = userEvent.setup();
+    planoState.dados = planoGratis;
+    renderMenu();
+    await user.click(screen.getByRole('button', { name: /kelly souza/i }));
+    await user.click(screen.getByRole('menuitem', { name: /planos/i }));
+    expect(rastrear).toHaveBeenCalledWith('upsell_clicado', {
+      origem: 'conta',
+    });
+
+    cleanup();
+    vi.clearAllMocks();
+    planoState.dados = planoProMensal;
+    renderMenu();
+    await user.click(screen.getByRole('button', { name: /kelly souza/i }));
+    await user.click(screen.getByRole('menuitem', { name: /planos/i }));
+    expect(rastrear).not.toHaveBeenCalled();
   });
 
   it('não exibe selo enquanto o plano carrega', async () => {
