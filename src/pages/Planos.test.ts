@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
 import { abrirPortal, iniciarCheckout } from '@/lib/assinatura';
 import { ApiError } from '@/lib/api';
+import { rastrear } from '@/lib/eventos';
 import { Planos } from '@/pages/Planos';
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
@@ -38,6 +39,10 @@ vi.mock('@/lib/assinatura', async (importOriginal) => ({
   pagamentoHabilitado: true,
   abrirPortal: vi.fn(),
   iniciarCheckout: vi.fn(),
+}));
+vi.mock('@/lib/eventos', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/eventos')>()),
+  rastrear: vi.fn(),
 }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -107,6 +112,34 @@ describe('página de planos', () => {
     container.remove();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it('rastreia a origem, remove a URL e guarda o checkout mensal', () => {
+    act(() => {
+      root.unmount();
+      root = createRoot(container);
+      vi.clearAllMocks();
+      renderPage('/planos?origem=editor');
+    });
+
+    expect(rastrear).toHaveBeenCalledWith('planos_visto', {
+      origem: 'editor',
+    });
+    expect(container.querySelector('[data-location-search]')?.textContent).toBe(
+      '',
+    );
+
+    act(() => button(container, 'Assinar Pro').click());
+    expect(rastrear).toHaveBeenCalledWith('checkout_iniciado', {
+      ciclo: 'mensal',
+      origem: 'editor',
+    });
+    expect(
+      JSON.parse(sessionStorage.getItem('kelly_checkout_pendente')!),
+    ).toMatchObject({
+      ciclo: 'mensal',
+      origem: 'editor',
+    });
   });
 
   it('mostra o preço mensal e o total anual vindos dos dados da landing', () => {
@@ -305,7 +338,7 @@ describe('página de planos', () => {
       queryKey: ['usuarios', 'me', 'plano'],
     });
     expect(container.querySelector('[data-location-search]')?.textContent).toBe(
-      '?origem=stripe',
+      '',
     );
 
     act(() => {
