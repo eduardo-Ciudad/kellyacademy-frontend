@@ -3,12 +3,21 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LimiteDiarioDialog } from '@/components/redacao/LimiteDiarioDialog';
+import { rastrear } from '@/lib/eventos';
+
+vi.mock('@/lib/eventos', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/eventos')>()),
+  rastrear: vi.fn(),
+}));
 
 afterEach(cleanup);
 
-function renderDialog(periodo: 'DIA' | 'MES') {
+function renderDialog(
+  periodo: 'DIA' | 'MES',
+  recurso: 'CORRECAO' | 'TRANSCRICAO' = 'CORRECAO',
+) {
   render(
     createElement(
       MemoryRouter,
@@ -24,6 +33,7 @@ function renderDialog(periodo: 'DIA' | 'MES') {
             limite: periodo === 'MES' ? 4 : 3,
             retryAfter: 7200,
             periodo,
+            recurso,
             renovaEm: '2026-12-01T03:00:00Z',
           }),
         }),
@@ -37,6 +47,7 @@ function renderDialog(periodo: 'DIA' | 'MES') {
 }
 
 describe('LimiteDiarioDialog', () => {
+  beforeEach(() => vi.clearAllMocks());
   it('explica a renovação mensal e leva aos planos sem mostrar horas', () => {
     renderDialog('MES');
     expect(
@@ -52,5 +63,16 @@ describe('LimiteDiarioDialog', () => {
     renderDialog('DIA');
     expect(screen.getByText('2h')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Conhecer o Pro' })).toBeNull();
+    expect(rastrear).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['CORRECAO', 'limite_correcao'],
+    ['TRANSCRICAO', 'limite_transcricao'],
+  ] as const)('rastreia o limite mensal de %s', (recurso, origem) => {
+    renderDialog('MES', recurso);
+    expect(rastrear).toHaveBeenCalledWith('upsell_visto', { origem });
+    fireEvent.click(screen.getByRole('button', { name: 'Conhecer o Pro' }));
+    expect(rastrear).toHaveBeenCalledWith('upsell_clicado', { origem });
   });
 });
