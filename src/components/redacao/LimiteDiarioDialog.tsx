@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Check, Timer } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import type { RecursoIA } from '@/types/api';
+import type { PeriodoLimite, RecursoIA } from '@/types/api';
 
 function formatRemaining(seconds: number) {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
@@ -12,12 +12,23 @@ function formatRemaining(seconds: number) {
   return rest ? `${hours}h${rest}min` : `${hours}h`;
 }
 
+function formatRenewalDate(value: string) {
+  const formatted = new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date(value));
+  return formatted.replace(/^1 de /, '1º de ');
+}
+
 export function LimiteDiarioDialog({
   open,
   onOpenChange,
   limite,
   retryAfter,
   recurso = 'CORRECAO',
+  periodo = 'DIA',
+  renovaEm,
   onDigitar,
 }: {
   open: boolean;
@@ -25,10 +36,14 @@ export function LimiteDiarioDialog({
   limite: number;
   retryAfter: number;
   recurso?: RecursoIA;
+  periodo?: PeriodoLimite;
+  renovaEm?: string;
   onDigitar?: () => void;
 }) {
   const navigate = useNavigate();
   const transcricao = recurso === 'TRANSCRICAO';
+  const mensal = periodo === 'MES';
+  const recursoPlural = transcricao ? 'transcrições' : 'correções';
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -40,22 +55,43 @@ export function LimiteDiarioDialog({
           </span>
           <div className="text-center">
             <Dialog.Title className="text-text text-[22px] font-bold tracking-[-0.015em]">
-              Você usou suas {limite}{' '}
-              {transcricao ? 'transcrições' : 'correções'} de hoje
+              Você usou suas {limite} {recursoPlural}{' '}
+              {mensal ? 'deste mês' : 'de hoje'}
             </Dialog.Title>
             <Dialog.Description className="text-text-2 mt-2 text-[15px] leading-[1.55]">
-              Novas {transcricao ? 'transcrições' : 'correções'} liberam em{' '}
-              <strong className="text-text">
-                {formatRemaining(retryAfter)}
-              </strong>
-              , à meia-noite.
+              Novas {recursoPlural} liberam{' '}
+              {mensal ? (
+                renovaEm ? (
+                  <>
+                    em{' '}
+                    <strong className="text-text">
+                      dia {formatRenewalDate(renovaEm)}
+                    </strong>
+                    .
+                  </>
+                ) : (
+                  'no dia 1º.'
+                )
+              ) : (
+                <>
+                  em{' '}
+                  <strong className="text-text">
+                    {formatRemaining(retryAfter)}
+                  </strong>
+                  , à meia-noite.
+                </>
+              )}
             </Dialog.Description>
           </div>
           <div className="bg-surface-2 text-text-body flex w-full gap-3 rounded-[16px] px-4 py-3.5 text-sm leading-[1.5]">
             <Check className="text-success mt-0.5 shrink-0" size={18} />
             {transcricao
-              ? 'Suas correções continuam disponíveis: você pode digitar o texto e enviar hoje mesmo.'
-              : 'Seu rascunho continua salvo. Você pode seguir escrevendo e enviar amanhã.'}
+              ? mensal
+                ? 'Suas correções continuam disponíveis: você pode digitar o texto e enviar.'
+                : 'Suas correções continuam disponíveis: você pode digitar o texto e enviar hoje mesmo.'
+              : mensal
+                ? 'Seu rascunho continua salvo. Você pode seguir escrevendo e enviar quando renovar.'
+                : 'Seu rascunho continua salvo. Você pode seguir escrevendo e enviar amanhã.'}
           </div>
           <div className="flex w-full flex-col gap-2.5">
             <Button
@@ -77,6 +113,15 @@ export function LimiteDiarioDialog({
             >
               {transcricao ? 'Fechar' : 'Revisar correções anteriores'}
             </Button>
+            {mensal && (
+              <Button
+                variant="secondary"
+                className="h-[52px] w-full text-base"
+                onClick={() => void navigate('/planos')}
+              >
+                Conhecer o Pro
+              </Button>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
