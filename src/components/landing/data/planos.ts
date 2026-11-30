@@ -58,8 +58,8 @@ export const planos = {
     botao: 'Começar grátis',
     destino: '/criar-conta',
     itens: [
-      '3 correções por dia',
-      '2 transcrições de redação por foto por dia',
+      '4 correções por mês',
+      '2 transcrições de redação por foto por mês',
       'Banco de temas oficiais do ENEM',
       'Repertório essencial: um por problema social',
       'Histórico e evolução por competência',
@@ -74,8 +74,8 @@ export const planos = {
     detalheAnual: 'cobrado anualmente',
     itens: [
       'Tudo do plano Grátis',
-      '10 correções por dia',
-      '10 transcrições por foto por dia',
+      '3 correções por dia',
+      '3 transcrições por foto por dia',
       'Repertório completo, em todos os eixos',
       'Possíveis temas do ENEM 2026',
       'Assistente Júlia: tire dúvidas sobre cada correção',
@@ -84,11 +84,11 @@ export const planos = {
 } as const;
 
 export const linhasComparativo: readonly LinhaComparativo[] = [
-  { nome: 'Correções por dia', gratis: '3 por dia', pro: '10 por dia' },
+  { nome: 'Correções', gratis: '4 por mês', pro: '3 por dia' },
   {
     nome: 'Transcrição de redação por foto',
-    gratis: '2 por dia',
-    pro: '10 por dia',
+    gratis: '2 por mês',
+    pro: '3 por dia',
   },
   { nome: 'Banco de temas oficiais do ENEM', gratis: true, pro: true },
   { nome: 'Possíveis temas do ENEM 2026', gratis: false, pro: true },
