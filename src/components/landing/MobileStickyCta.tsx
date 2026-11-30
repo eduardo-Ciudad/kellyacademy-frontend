@@ -56,7 +56,7 @@ export function MobileStickyCta({ suppressed = false }: MobileStickyCtaProps) {
               Corrija grátis hoje
             </p>
             <p className="text-text-3 mt-0.5 font-mono text-[11.5px]">
-              3 por dia · sem cartão
+              4 por mês · sem cartão
             </p>
           </div>
           <Link
