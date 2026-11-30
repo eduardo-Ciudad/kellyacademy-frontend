@@ -15,8 +15,7 @@ export const FAQS = [
       'Sim. Tire uma foto e a Kelly transcreve; você revisa antes de corrigir.',
   },
   {
-    question: 'Quantas correções posso fazer por dia?',
-    answer:
-      'No plano grátis, 3 por dia. O Pro, com mais correções, chega em breve.',
+    question: 'Quantas correções posso fazer?',
+    answer: 'No plano Grátis, 4 por mês. No Pro, 3 por dia, todos os dias.',
   },
 ] as const;
