@@ -1,10 +1,12 @@
 export type RecursoIA = 'CORRECAO' | 'TRANSCRICAO';
+export type PeriodoLimite = 'DIA' | 'MES';
+export type LimitePlano = { quantidade: number; periodo: PeriodoLimite };
 export type RecursoPro = 'JULIA' | 'TEMAS_POSSIVEIS' | 'REPERTORIO_COMPLETO';
 export type PlanoUsuario = {
   plano: 'GRATIS' | 'PRO';
   origem: 'ASSINATURA' | 'CONCESSAO' | null;
   concessao: { fim: string } | null;
-  limites: { correcoesPorDia: number; transcricoesPorDia: number };
+  limites: { correcoes: LimitePlano; transcricoes: LimitePlano };
   recursos: RecursoPro[];
   assinatura: {
     ciclo: 'MENSAL' | 'ANUAL';
@@ -24,6 +26,8 @@ export type ProblemDetail = {
   erros?: Record<string, string | string[]>;
   limite?: number;
   recurso?: RecursoIA | RecursoPro;
+  periodo?: PeriodoLimite;
+  renovaEm?: string;
   motivo?: MotivoImagemInvalida;
 };
 
@@ -84,6 +88,7 @@ export type UsoHoje = {
   limite: number;
   restantes: number;
   renovaEm: string;
+  periodo: PeriodoLimite;
 };
 
 export type Tema = {
