@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 
-import { createElement, type ComponentPropsWithoutRef, type ElementType } from 'react';
+import {
+  createElement,
+  type ComponentPropsWithoutRef,
+  type ElementType,
+} from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -10,18 +14,19 @@ let reducedMotion = false;
 vi.mock('motion/react', async () => {
   const React = await import('react');
   const motionComponent = (tag: ElementType) =>
-    React.forwardRef<HTMLElement, ComponentPropsWithoutRef<'div'> & {
-      initial?: string;
-      animate?: string;
-      variants?: { hidden?: { opacity?: number } };
-    }>(function MotionComponent(
-      { initial, animate, variants, ...props },
-      ref,
-    ) {
+    React.forwardRef<
+      HTMLElement,
+      ComponentPropsWithoutRef<'div'> & {
+        initial?: string;
+        animate?: string;
+        variants?: { hidden?: { opacity?: number } };
+      }
+    >(function MotionComponent({ initial, animate, variants, ...props }, ref) {
       return React.createElement(tag, {
         ...props,
         ref,
-        'data-entry-animation': initial && animate ? `${initial}-${animate}` : undefined,
+        'data-entry-animation':
+          initial && animate ? `${initial}-${animate}` : undefined,
         'data-initial-opacity':
           initial === 'hidden' ? variants?.hidden?.opacity : undefined,
       });
@@ -60,10 +65,18 @@ describe('Hero', () => {
       name: /Corrigir minha redação grátis/i,
     });
     const secondary = screen.getByRole('link', { name: 'Ver como funciona' });
-    const microcopy = screen.getByText(/3 correções grátis por dia/i);
+    const microcopy = screen.getByText(/4 correções grátis por mês/i);
 
-    expect(primary.closest('[data-initial-opacity]')?.getAttribute('data-initial-opacity')).toBe('1');
-    expect(secondary.closest('[data-initial-opacity]')?.getAttribute('data-initial-opacity')).toBe('1');
+    expect(
+      primary
+        .closest('[data-initial-opacity]')
+        ?.getAttribute('data-initial-opacity'),
+    ).toBe('1');
+    expect(
+      secondary
+        .closest('[data-initial-opacity]')
+        ?.getAttribute('data-initial-opacity'),
+    ).toBe('1');
     expect(microcopy.getAttribute('data-initial-opacity')).toBe('1');
   });
 
