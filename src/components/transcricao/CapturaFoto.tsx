@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { DicasFoto } from '@/components/transcricao/DicasFoto';
 import { cn } from '@/lib/utils';
 import type { Foto } from '@/components/transcricao/foto';
+import type { PeriodoLimite } from '@/types/api';
 
 export type AvisoCaptura = {
   tipo: 'erro' | 'recusada' | 'indisponivel';
@@ -24,6 +25,7 @@ type Props = {
   aviso?: AvisoCaptura;
   restantes?: number;
   atingido: boolean;
+  periodo?: PeriodoLimite;
   linkEditor: string;
   onAdicionar: (files: File[]) => void;
   onTrocar: (indice: number, file: File) => void;
@@ -31,11 +33,18 @@ type Props = {
   onLer: () => void;
 };
 
-function Saldo({ restantes, atingido }: Pick<Props, 'restantes' | 'atingido'>) {
+function Saldo({
+  restantes,
+  atingido,
+  periodo,
+}: Pick<Props, 'restantes' | 'atingido' | 'periodo'>) {
+  const mensal = periodo === 'MES';
   if (atingido)
     return (
       <p className="text-warning text-sm">
-        Você usou as transcrições de hoje. Elas liberam à meia-noite.
+        {mensal
+          ? 'Você usou as transcrições deste mês. Elas liberam no dia 1º.'
+          : 'Você usou as transcrições de hoje. Elas liberam à meia-noite.'}
       </p>
     );
   return (
@@ -44,7 +53,7 @@ function Saldo({ restantes, atingido }: Pick<Props, 'restantes' | 'atingido'>) {
       <span>
         <strong className="text-text">{restantes ?? '—'}</strong>{' '}
         {restantes === 1 ? 'transcrição restante' : 'transcrições restantes'}{' '}
-        hoje
+        {mensal ? 'neste mês' : 'hoje'}
       </span>
     </p>
   );
@@ -57,6 +66,7 @@ export function CapturaFoto(props: Props) {
     aviso,
     restantes,
     atingido,
+    periodo,
     linkEditor,
     onAdicionar,
     onTrocar,
@@ -143,7 +153,7 @@ export function CapturaFoto(props: Props) {
             </div>
           ))}
         <div className="text-center">
-      <h1 className="text-text text-2xl font-normal tracking-[-0.02em] lg:text-[30px]">
+          <h1 className="text-text text-2xl font-normal tracking-[-0.02em] lg:text-[30px]">
             {fotos.length ? (
               `${fotos.length} ${fotos.length === 1 ? 'foto pronta' : 'fotos prontas'}`
             ) : (
@@ -271,7 +281,11 @@ export function CapturaFoto(props: Props) {
         <DicasFoto destacar={recusada} />
         {!fotos.length && (
           <div className="lg:hidden">
-            <Saldo restantes={restantes} atingido={atingido} />
+            <Saldo
+              restantes={restantes}
+              atingido={atingido}
+              periodo={periodo}
+            />
           </div>
         )}
         {fotos.length > 0 && (
@@ -280,7 +294,8 @@ export function CapturaFoto(props: Props) {
               <p className="text-text-2 text-sm">
                 Usa <strong className="text-text">1</strong> das suas{' '}
                 <strong className="text-text">{restantes ?? '—'}</strong>{' '}
-                transcrições restantes hoje
+                transcrições restantes{' '}
+                {periodo === 'MES' ? 'neste mês' : 'hoje'}
               </p>
             </div>
             <Button
@@ -303,9 +318,9 @@ export function CapturaFoto(props: Props) {
         )}
         <p className="text-text-3 flex items-start justify-center gap-2 text-center text-xs leading-[1.5]">
           <Lock size={14} className="mt-0.5 shrink-0" />A foto vai para a IA do
-          Google só para ler o texto e não fica guardada na Kelly Academy. No plano
-          gratuito, o Google pode usar o conteúdo para melhorar os produtos
-          dele.
+          Google só para ler o texto e não fica guardada na Kelly Academy. No
+          plano gratuito, o Google pode usar o conteúdo para melhorar os
+          produtos dele.
         </p>
       </div>
       {!fotos.length && (
