@@ -2,6 +2,14 @@ import { Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import type { RecursoPro } from '@/types/api';
+import { useUpsellVisto } from '@/hooks/useUpsellVisto';
+import { linkPlanos, rastrear, type OrigemUpsell } from '@/lib/eventos';
+
+const origens: Record<RecursoPro, OrigemUpsell> = {
+  JULIA: 'julia',
+  TEMAS_POSSIVEIS: 'temas_possiveis',
+  REPERTORIO_COMPLETO: 'repertorio',
+};
 
 const textos: Record<RecursoPro, { titulo: string; descricao: string }> = {
   JULIA: {
@@ -29,6 +37,8 @@ export function ConvitePro({
   variante?: 'inline' | 'sheet';
 }) {
   const texto = textos[recurso];
+  const origem = origens[recurso];
+  useUpsellVisto(origem);
   return (
     <section
       className={cn(
@@ -48,7 +58,8 @@ export function ConvitePro({
         {texto.descricao}
       </p>
       <Link
-        to="/planos"
+        to={linkPlanos(origem)}
+        onClick={() => rastrear('upsell_clicado', { origem })}
         className="focus-ring bg-accent hover:bg-accent-hover rounded-pill mt-5 inline-flex min-h-11 items-center justify-center px-5 text-sm font-semibold text-white"
       >
         Ver o plano Pro
