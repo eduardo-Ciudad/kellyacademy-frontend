@@ -111,7 +111,9 @@ export function AccountSheet({
             <Link
               to={linkPlanos('conta')}
               onClick={() => {
-                rastrear('upsell_clicado', { origem: 'conta' });
+                if (dados?.plano === 'GRATIS') {
+                  rastrear('upsell_clicado', { origem: 'conta' });
+                }
                 onOpenChange(false);
               }}
               className="focus-ring bg-control text-text rounded-pill flex h-12 w-full items-center justify-center gap-2 text-sm font-semibold"
