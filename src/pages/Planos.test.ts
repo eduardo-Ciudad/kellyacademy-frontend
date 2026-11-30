@@ -19,7 +19,10 @@ const { planoMock } = vi.hoisted(() => ({
     plano: 'GRATIS',
     ehPro: false,
     libera: () => false,
-    limites: { correcoesPorDia: 3, transcricoesPorDia: 2 },
+    limites: {
+      correcoes: { quantidade: 4, periodo: 'MES' },
+      transcricoes: { quantidade: 2, periodo: 'MES' },
+    },
     assinatura: null,
     origem: null,
     concessao: null,
@@ -51,7 +54,11 @@ function button(container: HTMLElement, label: string) {
 
 function LocationSearch() {
   const location = useLocation();
-  return createElement('output', { 'data-location-search': true }, location.search);
+  return createElement(
+    'output',
+    { 'data-location-search': true },
+    location.search,
+  );
 }
 
 describe('página de planos', () => {
@@ -297,9 +304,9 @@ describe('página de planos', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['usuarios', 'me', 'plano'],
     });
-    expect(
-      container.querySelector('[data-location-search]')?.textContent,
-    ).toBe('?origem=stripe');
+    expect(container.querySelector('[data-location-search]')?.textContent).toBe(
+      '?origem=stripe',
+    );
 
     act(() => {
       vi.advanceTimersByTime(3_000);
