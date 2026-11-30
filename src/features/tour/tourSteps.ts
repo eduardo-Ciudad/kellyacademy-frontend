@@ -64,9 +64,9 @@ const principalSteps: TourStep[] = [
     title: 'Suas correções do dia',
     text: {
       desktop:
-        'O contador mostra quantas correções você ainda tem hoje e renova à meia-noite.',
+        'O contador mostra quantas correções você ainda tem e quando elas renovam.',
       mobile:
-        'O contador mostra quantas correções você ainda tem hoje e renova à meia-noite.',
+        'O contador mostra quantas correções você ainda tem e quando elas renovam.',
     },
     radius: 14,
   },
