@@ -14,7 +14,7 @@ const mobileIntro = {
   },
   cadastro: {
     title: 'Crie sua conta',
-    description: 'Grátis, com 3 correções por dia.',
+    description: 'Grátis, com 4 correções por mês.',
   },
 } as const;
 
@@ -46,7 +46,7 @@ export function AuthLayout({
           </p>
         </div>
         <span className="font-mono text-xs text-white/[0.62]">
-          3 correções grátis por dia · sem cartão
+          4 correções grátis por mês · sem cartão
         </span>
       </section>
 
