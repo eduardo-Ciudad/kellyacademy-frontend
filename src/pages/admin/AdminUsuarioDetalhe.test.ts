@@ -92,8 +92,8 @@ describe('AdminUsuarioDetalhe', () => {
       ],
     };
     renderPage();
-    expect(screen.getByText('2 / 4 / mês')).toBeTruthy();
-    expect(screen.getByText('1 / 10 / dia')).toBeTruthy();
+    expect(screen.getByText('2 / 4 por mês')).toBeTruthy();
+    expect(screen.getByText('1 / 10 por dia')).toBeTruthy();
   });
 
   it('oferece conceder Pro para aluno grátis', () => {
