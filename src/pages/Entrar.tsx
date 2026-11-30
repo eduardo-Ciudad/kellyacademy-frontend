@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/Input';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { pagamentoHabilitado } from '@/lib/assinatura';
+import { linkPlanos, origemDaUrl } from '@/lib/eventos';
 import { usePageMeta } from '@/lib/usePageMeta';
 import type { LoginRequest, LoginResponse } from '@/types/api';
 
@@ -53,8 +54,9 @@ export function Entrar() {
   const state = location.state as LoginLocationState | null;
   const planoProSolicitado =
     pagamentoHabilitado && searchParams.get('plano') === 'pro';
+  const origem = origemDaUrl(searchParams);
   const destinoCadastro = planoProSolicitado
-    ? '/criar-conta?plano=pro'
+    ? `/criar-conta?plano=pro&origem=${origem}`
     : '/criar-conta';
   const [formError, setFormError] = useState<string>();
   const [emailNaoVerificado, setEmailNaoVerificado] = useState<string>();
@@ -98,7 +100,7 @@ export function Entrar() {
       });
       const from = state?.from;
       const destination = planoProSolicitado
-        ? '/planos'
+        ? linkPlanos(origem)
         : from
           ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
           : '/';
