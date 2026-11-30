@@ -6,7 +6,10 @@ const base: PlanoUsuario = {
   plano: 'GRATIS',
   origem: null,
   concessao: null,
-  limites: { correcoesPorDia: 3, transcricoesPorDia: 2 },
+  limites: {
+    correcoes: { quantidade: 4, periodo: 'MES' },
+    transcricoes: { quantidade: 2, periodo: 'MES' },
+  },
   recursos: [],
   assinatura: null,
 };
