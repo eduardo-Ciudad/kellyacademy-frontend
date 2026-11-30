@@ -27,7 +27,7 @@ export const privacidade: LegalDoc = {
         'Conteúdo que você envia: o texto das suas redações e o tema escolhido.',
         'Fotos de redações manuscritas: usadas apenas para transcrever o texto. A imagem não fica guardada depois da transcrição; guardamos só o texto resultante.',
         'Resultados gerados: notas, avaliação por competência, comentários, histórico e evolução.',
-        'Dados de uso: quantidade de correções e transcrições feitas por dia, para aplicar os limites do plano.',
+        'Dados de uso: quantidade de correções e transcrições feitas por dia e por mês, para aplicar os limites do plano.',
         'Dados da assinatura: identificadores de cliente e da assinatura no Stripe, ciclo de cobrança, status e data de fim do período pago. Nunca recebemos nem guardamos os dados do seu cartão.',
         'Conversas com a assistente Júlia: suas perguntas e as respostas da assistente, vinculadas à redação e à sua conta para manter a conversa e aplicar os limites de uso.',
         'Temas personalizados: o título do tema que você cadastrar fica guardado na sua conta.',
