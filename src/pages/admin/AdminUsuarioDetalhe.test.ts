@@ -83,6 +83,19 @@ afterEach(() => {
 });
 
 describe('AdminUsuarioDetalhe', () => {
+  it('mostra os períodos mensal e diário no uso', () => {
+    state.data = {
+      ...base,
+      usoHoje: [
+        { recurso: 'CORRECAO', usados: 2, limite: 4, periodo: 'MES' },
+        { recurso: 'JULIA', usados: 1, limite: 10, periodo: 'DIA' },
+      ],
+    };
+    renderPage();
+    expect(screen.getByText('2 / 4 / mês')).toBeTruthy();
+    expect(screen.getByText('1 / 10 / dia')).toBeTruthy();
+  });
+
   it('oferece conceder Pro para aluno grátis', () => {
     state.data = base;
     renderPage();
