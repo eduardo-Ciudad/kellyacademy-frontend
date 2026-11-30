@@ -3,7 +3,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/lib/utils';
 
 export function CorrecoesHojeCard({ mobile = false }: { mobile?: boolean }) {
-  const { usadas, limite, isLoading, isError } = useCorrecoesHoje();
+  const { usadas, limite, periodo, isLoading, isError } = useCorrecoesHoje();
+  const mensal = periodo === 'MES';
 
   if (isError) return null;
 
@@ -21,7 +22,9 @@ export function CorrecoesHojeCard({ mobile = false }: { mobile?: boolean }) {
       )}
     >
       <div className="flex items-center justify-between text-[13px]">
-        <span className="text-text-2 font-medium">Correções hoje</span>
+        <span className="text-text-2 font-medium">
+          {mensal ? 'Correções do mês' : 'Correções hoje'}
+        </span>
         {isLoading ? (
           <Skeleton className="h-4 w-14" />
         ) : (
@@ -35,7 +38,7 @@ export function CorrecoesHojeCard({ mobile = false }: { mobile?: boolean }) {
         aria-label={
           isLoading
             ? 'Carregando correções usadas hoje'
-            : `${usadas} de ${limite} correções usadas hoje`
+            : `${usadas} de ${limite} correções usadas ${mensal ? 'neste mês' : 'hoje'}`
         }
       >
         <div
@@ -44,7 +47,9 @@ export function CorrecoesHojeCard({ mobile = false }: { mobile?: boolean }) {
         />
       </div>
       {!mobile && (
-        <span className="text-text-3 text-xs">Renova à meia-noite</span>
+        <span className="text-text-3 text-xs">
+          {mensal ? 'Renova dia 1º' : 'Renova à meia-noite'}
+        </span>
       )}
     </div>
   );
