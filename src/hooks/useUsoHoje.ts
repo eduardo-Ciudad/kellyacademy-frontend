@@ -27,6 +27,7 @@ export function useUsoHoje(recurso: RecursoIA) {
     limite: query.data?.limite,
     restantes: query.data?.restantes,
     renovaEm: query.data?.renovaEm,
+    periodo: query.data?.periodo,
     atingido: query.data?.restantes === 0,
     isLoading: query.isLoading,
     isError: query.isError,
