@@ -27,6 +27,7 @@ import { ScoreRing } from '@/components/ui/ScoreRing';
 import { useTour } from '@/features/tour/TourProvider';
 import { useRedacao } from '@/hooks/useRedacao';
 import { usePlano } from '@/hooks/usePlano';
+import { evolucaoQueryKey } from '@/hooks/useEvolucao';
 import { ApiError } from '@/lib/api';
 import { competencias } from '@/lib/competencias';
 import {
@@ -35,15 +36,23 @@ import {
   juliaHabilitada,
   perguntaDaCompetencia,
   RESULTADO_CONTENT_CLASS,
+  RESULTADO_SIDEBAR_CLASS,
 } from '@/lib/julia';
 import {
   competenciaParaAbrir,
+  deveMostrarContextoFoco,
   jaAnimouNota,
   marcarNotaAnimada,
 } from '@/lib/resultado';
 import { rotuloTema } from '@/lib/temas';
+import { queryClient } from '@/lib/queryClient';
 import { cn } from '@/lib/utils';
-import type { Avaliacao, Competencia, RedacaoResponse } from '@/types/api';
+import type {
+  Avaliacao,
+  Competencia,
+  Evolucao,
+  RedacaoResponse,
+} from '@/types/api';
 
 const competenceStyles = {
   1: { text: 'text-c1', bg: 'bg-c1-bg', bar: 'bg-c1' },
@@ -333,6 +342,9 @@ function ResultadoAvaliado({
           item.nota < lowest.nota ? item : lowest,
         ).numero
       : null;
+  const focoGeral =
+    queryClient.getQueryData<Evolucao>(evolucaoQueryKey)?.competenciaFoco ??
+    null;
   const juliaTarget =
     priority ??
     ordered.reduce<Competencia | null>(
@@ -443,6 +455,7 @@ function ResultadoAvaliado({
                   key={item.numero}
                   item={item}
                   priority={item.numero === priority}
+                  focoGeral={focoGeral}
                   tourTarget={item.numero === juliaTarget}
                   juliaBloqueada={juliaBloqueada}
                   juliaCarregando={plano.isLoading}
@@ -467,7 +480,7 @@ function ResultadoAvaliado({
           </section>
         </div>
 
-        <aside className="flex flex-col gap-4">
+        <aside className={RESULTADO_SIDEBAR_CLASS}>
           {avaliacao.pontosFortes.length > 0 && (
             <PointList
               title="Pontos fortes"
@@ -666,6 +679,7 @@ function CompetenceStrip({
 function CompetenceCard({
   item,
   priority,
+  focoGeral,
   tourTarget,
   juliaBloqueada,
   juliaCarregando,
@@ -676,6 +690,7 @@ function CompetenceCard({
 }: {
   item: Competencia;
   priority: boolean;
+  focoGeral: 1 | 2 | 3 | 4 | 5 | null;
   tourTarget: boolean;
   juliaBloqueada: boolean;
   juliaCarregando: boolean;
@@ -686,6 +701,10 @@ function CompetenceCard({
 }) {
   const metadata = competencias[item.numero - 1];
   const style = competenceStyles[item.numero];
+  const mostrarContexto = deveMostrarContextoFoco(
+    priority ? item.numero : null,
+    focoGeral,
+  );
   return (
     <article
       data-open={aberta}
@@ -719,7 +738,7 @@ function CompetenceCard({
         </span>
         {priority && (
           <span className="bg-warning-bg text-warning rounded-pill hidden px-2 py-0.5 text-[11px] font-bold sm:inline">
-            Prioridade
+            Menor nota nesta redação
           </span>
         )}
         <span className="tabular text-[15px] font-bold lg:text-base">
@@ -748,12 +767,23 @@ function CompetenceCard({
           >
             {priority && (
               <span className="bg-warning-bg text-warning rounded-pill self-start px-2 py-0.5 text-[11px] font-bold sm:hidden">
-                Prioridade
+                Menor nota nesta redação
               </span>
             )}
             <p className="text-text-2 text-sm leading-[1.6] lg:ml-11 lg:text-[15px]">
               {item.resumo}
             </p>
+            {mostrarContexto && focoGeral !== null ? (
+              <div className="bg-surface-2 border-control text-text-body rounded-inner border px-3.5 py-3 text-sm leading-5 lg:ml-11">
+                Nesta redação, a C{item.numero} foi a que mais pesou. Seu foco
+                geral continua sendo a C{focoGeral} (
+                {competencias[focoGeral - 1].nomeCurto}), que vem das suas 3
+                últimas redações.{' '}
+                <Link to="/evolucao" className="text-accent-text font-semibold">
+                  Ver Evolução →
+                </Link>
+              </div>
+            ) : null}
             {item.problemas.length > 0 && (
               <ul className="flex list-none flex-col gap-1.5 p-0 lg:ml-11">
                 {item.problemas.map((problem, index) => (
