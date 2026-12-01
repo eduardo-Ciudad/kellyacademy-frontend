@@ -105,6 +105,32 @@ describe('sugestões da Júlia', () => {
       'Me explica o diagnóstico',
     ]);
   });
+
+  it('gera todas as sugestões a partir da competência de origem', () => {
+    expect(
+      sugestoesIniciais(
+        avaliacao([120, 160, 80, 200, 40]),
+        competencia(2, 160),
+      ),
+    ).toEqual([
+      'Por que fiquei com 160 na C2?',
+      'O que faltou para 200 na C2?',
+      'Como posso melhorar na C2?',
+    ]);
+  });
+
+  it('troca a pergunta sobre o que faltou quando a nota de origem é 200', () => {
+    expect(
+      sugestoesIniciais(
+        avaliacao([120, 160, 80, 200, 40]),
+        competencia(4, 200),
+      ),
+    ).toEqual([
+      'Por que fiquei com 200 na C4?',
+      'O que fiz bem na C4?',
+      'Como posso melhorar na C4?',
+    ]);
+  });
 });
 
 it('monta a pergunta de uma competência', () => {
