@@ -4,7 +4,13 @@ import { getStoredName } from '@/lib/session';
 export const usuarioQueryKey = ['usuarios', 'me'] as const;
 
 export function nomeDoUsuario(nome: string | null | undefined, email: string) {
-  return nome?.trim() || email.split('@')[0] || 'Estudante';
+  const partes = nome?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (partes.length === 1) return partes[0];
+  if (partes.length > 1) return `${partes[0]} ${partes.at(-1)}`;
+
+  const separador = email.indexOf('@');
+  const antesDoArroba = separador >= 0 ? email.slice(0, separador) : email;
+  return antesDoArroba.trim() || 'Estudante';
 }
 
 export function useUsuario() {
