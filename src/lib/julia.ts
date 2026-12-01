@@ -10,6 +10,8 @@ export const juliaHabilitada = import.meta.env.VITE_JULIA_HABILITADA === 'true';
 export const RESULTADO_CONTENT_CLASS =
   'flex flex-col gap-4 px-4 pt-4 pb-28 lg:gap-5 lg:px-0 lg:pt-0 lg:pb-28';
 
+export const RESULTADO_SIDEBAR_CLASS = 'flex flex-col gap-4 pb-24 lg:pb-24';
+
 export function acessoJulia(isLoading: boolean, libera: boolean) {
   return {
     bloqueada: !isLoading && !libera,
@@ -57,7 +59,21 @@ export function perguntaDaCompetencia(competencia: Competencia) {
   return `Por que fiquei com ${competencia.nota} na C${competencia.numero}?`;
 }
 
-export function sugestoesIniciais(avaliacao: Avaliacao) {
+export function sugestoesIniciais(
+  avaliacao: Avaliacao,
+  competenciaDeOrigem?: Competencia,
+) {
+  if (competenciaDeOrigem) {
+    const numero = competenciaDeOrigem.numero;
+    return [
+      perguntaDaCompetencia(competenciaDeOrigem),
+      competenciaDeOrigem.nota === 200
+        ? `O que fiz bem na C${numero}?`
+        : `O que faltou para 200 na C${numero}?`,
+      `Como posso melhorar na C${numero}?`,
+    ];
+  }
+
   const abaixoDeDuzentos = [...avaliacao.competencias]
     .filter((item) => item.nota < 200)
     .sort((a, b) => a.nota - b.nota || a.numero - b.numero);
