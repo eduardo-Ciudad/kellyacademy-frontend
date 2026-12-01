@@ -7,6 +7,7 @@ import { RepertorioSkeleton } from '@/components/repertorio/RepertorioSkeleton';
 import { AppShell } from '@/components/layout/AppShell';
 import { LazyRoute } from '@/components/routing/LazyRoute';
 import { RequireAdmin } from '@/components/routing/RequireAdmin';
+import { ScrollToTop } from '@/components/routing/ScrollToTop';
 import { PublicOnlyRoute, RequireAuth } from '@/lib/auth';
 
 const CriarConta = lazy(() =>
@@ -118,230 +119,235 @@ const AdminUsuarioDetalhe = lazy(() =>
 
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <HomeGate />,
+    element: <ScrollToTop />,
     children: [
       {
-        index: true,
+        path: '/',
+        element: <HomeGate />,
+        children: [
+          {
+            index: true,
+            element: (
+              <LazyRoute>
+                <Historico />
+              </LazyRoute>
+            ),
+          },
+        ],
+      },
+      {
+        path: '/cookies',
         element: (
           <LazyRoute>
-            <Historico />
+            <Cookies />
           </LazyRoute>
         ),
       },
-    ],
-  },
-  {
-    path: '/cookies',
-    element: (
-      <LazyRoute>
-        <Cookies />
-      </LazyRoute>
-    ),
-  },
-  {
-    path: '/privacidade',
-    element: (
-      <LazyRoute>
-        <Privacidade />
-      </LazyRoute>
-    ),
-  },
-  {
-    path: '/termos',
-    element: (
-      <LazyRoute>
-        <Termos />
-      </LazyRoute>
-    ),
-  },
-  {
-    path: '/verificar-email',
-    element: (
-      <Suspense fallback={<AuthRouteFallback variant="login" />}>
-        <VerificarEmail />
-      </Suspense>
-    ),
-  },
-  {
-    path: '/esqueci-senha',
-    element: (
-      <Suspense fallback={<AuthRouteFallback variant="login" />}>
-        <EsqueciSenha />
-      </Suspense>
-    ),
-  },
-  {
-    path: '/redefinir-senha',
-    element: (
-      <Suspense fallback={<AuthRouteFallback variant="login" />}>
-        <RedefinirSenha />
-      </Suspense>
-    ),
-  },
-  {
-    element: <PublicOnlyRoute />,
-    children: [
       {
-        path: '/entrar',
+        path: '/privacidade',
+        element: (
+          <LazyRoute>
+            <Privacidade />
+          </LazyRoute>
+        ),
+      },
+      {
+        path: '/termos',
+        element: (
+          <LazyRoute>
+            <Termos />
+          </LazyRoute>
+        ),
+      },
+      {
+        path: '/verificar-email',
         element: (
           <Suspense fallback={<AuthRouteFallback variant="login" />}>
-            <Entrar />
+            <VerificarEmail />
           </Suspense>
         ),
       },
       {
-        path: '/criar-conta',
+        path: '/esqueci-senha',
         element: (
-          <Suspense fallback={<AuthRouteFallback variant="cadastro" />}>
-            <CriarConta />
+          <Suspense fallback={<AuthRouteFallback variant="login" />}>
+            <EsqueciSenha />
           </Suspense>
         ),
       },
-    ],
-  },
-  {
-    element: <RequireAuth />,
-    children: [
       {
-        element: <RequireAdmin />,
+        path: '/redefinir-senha',
+        element: (
+          <Suspense fallback={<AuthRouteFallback variant="login" />}>
+            <RedefinirSenha />
+          </Suspense>
+        ),
+      },
+      {
+        element: <PublicOnlyRoute />,
         children: [
           {
+            path: '/entrar',
             element: (
-              <LazyRoute>
-                <AdminShell />
-              </LazyRoute>
+              <Suspense fallback={<AuthRouteFallback variant="login" />}>
+                <Entrar />
+              </Suspense>
             ),
+          },
+          {
+            path: '/criar-conta',
+            element: (
+              <Suspense fallback={<AuthRouteFallback variant="cadastro" />}>
+                <CriarConta />
+              </Suspense>
+            ),
+          },
+        ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <RequireAdmin />,
             children: [
               {
-                path: '/admin',
                 element: (
                   <LazyRoute>
-                    <AdminVisaoGeral />
+                    <AdminShell />
+                  </LazyRoute>
+                ),
+                children: [
+                  {
+                    path: '/admin',
+                    element: (
+                      <LazyRoute>
+                        <AdminVisaoGeral />
+                      </LazyRoute>
+                    ),
+                  },
+                  {
+                    path: '/admin/usuarios',
+                    element: (
+                      <LazyRoute>
+                        <AdminUsuarios />
+                      </LazyRoute>
+                    ),
+                  },
+                  {
+                    path: '/admin/usuarios/:id',
+                    element: (
+                      <LazyRoute>
+                        <AdminUsuarioDetalhe />
+                      </LazyRoute>
+                    ),
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            element: <AppShell />,
+            children: [
+              {
+                path: '/planos',
+                element: (
+                  <LazyRoute>
+                    <Planos />
                   </LazyRoute>
                 ),
               },
               {
-                path: '/admin/usuarios',
+                path: '/assinatura/sucesso',
                 element: (
                   <LazyRoute>
-                    <AdminUsuarios />
+                    <AssinaturaSucesso />
                   </LazyRoute>
                 ),
               },
               {
-                path: '/admin/usuarios/:id',
+                path: '/temas',
                 element: (
                   <LazyRoute>
-                    <AdminUsuarioDetalhe />
+                    <Temas />
+                  </LazyRoute>
+                ),
+              },
+              {
+                path: '/nova-redacao/:temaId?',
+                element: (
+                  <LazyRoute>
+                    <NovaRedacao />
+                  </LazyRoute>
+                ),
+              },
+              {
+                path: '/temas/possiveis',
+                element: (
+                  <LazyRoute>
+                    <TemasPossiveis />
+                  </LazyRoute>
+                ),
+              },
+              {
+                path: '/repertorio/:codigo?',
+                element: (
+                  <Suspense fallback={<RepertorioSkeleton />}>
+                    <Repertorio />
+                  </Suspense>
+                ),
+              },
+              {
+                path: '/evolucao',
+                element: (
+                  <Suspense fallback={<EvolucaoSkeleton />}>
+                    <Evolucao />
+                  </Suspense>
+                ),
+              },
+              {
+                path: '/conta/senha',
+                element: (
+                  <LazyRoute>
+                    <AlterarSenha />
+                  </LazyRoute>
+                ),
+              },
+              {
+                path: '/redacoes/:id',
+                element: (
+                  <LazyRoute>
+                    <Resultado />
                   </LazyRoute>
                 ),
               },
             ],
           },
-        ],
-      },
-      {
-        element: <AppShell />,
-        children: [
           {
-            path: '/planos',
+            path: '/temas/:temaId/escrever',
             element: (
               <LazyRoute>
-                <Planos />
+                <Editor />
               </LazyRoute>
             ),
           },
           {
-            path: '/assinatura/sucesso',
+            path: '/temas/:temaId/foto',
             element: (
               <LazyRoute>
-                <AssinaturaSucesso />
-              </LazyRoute>
-            ),
-          },
-          {
-            path: '/temas',
-            element: (
-              <LazyRoute>
-                <Temas />
-              </LazyRoute>
-            ),
-          },
-          {
-            path: '/nova-redacao/:temaId?',
-            element: (
-              <LazyRoute>
-                <NovaRedacao />
-              </LazyRoute>
-            ),
-          },
-          {
-            path: '/temas/possiveis',
-            element: (
-              <LazyRoute>
-                <TemasPossiveis />
-              </LazyRoute>
-            ),
-          },
-          {
-            path: '/repertorio/:codigo?',
-            element: (
-              <Suspense fallback={<RepertorioSkeleton />}>
-                <Repertorio />
-              </Suspense>
-            ),
-          },
-          {
-            path: '/evolucao',
-            element: (
-              <Suspense fallback={<EvolucaoSkeleton />}>
-                <Evolucao />
-              </Suspense>
-            ),
-          },
-          {
-            path: '/conta/senha',
-            element: (
-              <LazyRoute>
-                <AlterarSenha />
-              </LazyRoute>
-            ),
-          },
-          {
-            path: '/redacoes/:id',
-            element: (
-              <LazyRoute>
-                <Resultado />
+                <Transcricao />
               </LazyRoute>
             ),
           },
         ],
       },
       {
-        path: '/temas/:temaId/escrever',
+        path: '*',
         element: (
           <LazyRoute>
-            <Editor />
-          </LazyRoute>
-        ),
-      },
-      {
-        path: '/temas/:temaId/foto',
-        element: (
-          <LazyRoute>
-            <Transcricao />
+            <NotFound />
           </LazyRoute>
         ),
       },
     ],
-  },
-  {
-    path: '*',
-    element: (
-      <LazyRoute>
-        <NotFound />
-      </LazyRoute>
-    ),
   },
 ]);
