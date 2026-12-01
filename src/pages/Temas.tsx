@@ -229,7 +229,7 @@ function FilterButton({
   );
 }
 
-function TemaCard({
+export function TemaCard({
   tema,
   attempts,
 }: {
@@ -243,6 +243,11 @@ function TemaCard({
     ? Math.max(...evaluated.map((attempt) => attempt.notaTotal ?? 0))
     : null;
   const practiced = attempts.length > 0;
+  const last =
+    [...evaluated].sort(
+      (a, b) =>
+        new Date(b.enviadaEm).getTime() - new Date(a.enviadaEm).getTime(),
+    )[0]?.notaTotal ?? null;
   return (
     <Link
       to={`/temas/${tema.id}/escrever`}
@@ -276,8 +281,8 @@ function TemaCard({
         <span className="text-[15px] leading-[1.35] font-semibold lg:text-base lg:leading-[1.4]">
           {tema.titulo}
         </span>
-        <div className="text-text-3 mt-1 flex items-center justify-between text-[13px] lg:mt-auto">
-          <span className="flex min-w-0 items-center gap-2">
+        <div className="mt-1 lg:mt-auto">
+          <div className="text-text-3 flex min-w-0 items-center gap-2 text-[13px]">
             {tema.origem === 'PREVISAO' && (
               <span className="text-possivel border-possivel-border rounded-pill inline-flex shrink-0 items-center gap-1 border border-dashed px-2 py-0.5 text-[11px] font-semibold lg:hidden">
                 <SparkIcon size={12} double={false} /> Possível
@@ -288,28 +293,33 @@ function TemaCard({
                 Meu tema
               </span>
             )}
-            {practiced ? (
-              <>
-                <span className="lg:hidden">Praticado</span>
-                <span className="hidden lg:inline">
-                  Praticado {attempts.length}{' '}
-                  {attempts.length === 1 ? 'vez' : 'vezes'}
-                </span>
-              </>
-            ) : (
-              'Ainda não praticado'
-            )}
+            {!practiced ? 'Ainda não praticado' : null}
+          </div>
+          {practiced ? (
+            <dl
+              className={`mt-3 grid gap-3 ${last !== null ? 'grid-cols-3' : 'grid-cols-2'}`}
+            >
+              <TemaStat label="Tentativas" value={attempts.length} />
+              <TemaStat label="Melhor" value={best ?? '—'} />
+              {last !== null ? <TemaStat label="Última" value={last} /> : null}
+            </dl>
+          ) : null}
+          <span className="text-accent-text-hover mt-3 flex items-center justify-end gap-1 text-[13px] font-semibold">
+            {practiced ? 'Praticar de novo' : 'Começar'}{' '}
+            <ArrowRight size={14} />
           </span>
-          {best !== null ? (
-            <span className="tabular text-text font-bold">{best}</span>
-          ) : (
-            <span className="text-accent-text-hover hidden items-center gap-1 font-semibold lg:flex">
-              Começar <ArrowRight size={14} />
-            </span>
-          )}
         </div>
       </div>
     </Link>
+  );
+}
+
+function TemaStat({ label, value }: { label: string; value: number | string }) {
+  return (
+    <div>
+      <dt className="text-text-3 text-[11px]">{label}</dt>
+      <dd className="tabular text-text mt-0.5 font-bold">{value}</dd>
+    </div>
   );
 }
 
