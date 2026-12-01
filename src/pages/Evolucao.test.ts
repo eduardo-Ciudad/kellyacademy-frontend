@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createElement, useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AccessibleDot,
   PointTooltip,
@@ -26,6 +26,7 @@ const row: ChartRow = {
   c3: 120,
   c4: 160,
   c5: 160,
+  tipo: 'PRATICA',
 };
 
 function TooltipHarness() {
@@ -53,7 +54,7 @@ describe('tooltip do gráfico de evolução', () => {
     render(createElement(TooltipHarness));
     fireEvent.mouseEnter(screen.getByRole('button', { name: /nota 760/i }));
     const tooltip = screen.getByRole('tooltip');
-    expect(tooltip.textContent).toContain('1ª redação · 15 out');
+    expect(tooltip.textContent).toContain('1ª redação · 15 out · Prática');
     expect(tooltip.textContent).toContain('760');
     expect(tooltip.textContent).toContain(
       'Desafios para ampliar o acesso à cultura',
@@ -64,5 +65,26 @@ describe('tooltip do gráfico de evolução', () => {
     render(createElement(TooltipHarness));
     fireEvent.focus(screen.getByRole('button', { name: /nota 760/i }));
     expect(screen.getByRole('tooltip').textContent).toContain('760');
+  });
+
+  it('mantém o clique no ponto abrindo a redação', () => {
+    const onSelect = vi.fn();
+    render(
+      createElement(
+        'svg',
+        null,
+        createElement(AccessibleDot, {
+          cx: 40,
+          cy: 60,
+          value: 760,
+          payload: row,
+          onActivate: vi.fn(),
+          onSelect,
+        }),
+      ),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /nota 760/i }));
+    expect(onSelect).toHaveBeenCalledWith(row);
   });
 });
