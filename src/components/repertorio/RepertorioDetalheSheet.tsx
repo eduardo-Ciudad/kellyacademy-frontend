@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import { RepertorioDetalhe } from '@/components/repertorio/RepertorioDetalhe';
 import { ConvitePro } from '@/components/planos/ConvitePro';
 import { Button } from '@/components/ui/Button';
+import { useSheetVisibility } from '@/components/layout/SheetState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRepertorio } from '@/hooks/useRepertorios';
 import { ApiError, recursoProDoErro } from '@/lib/api';
@@ -52,6 +53,8 @@ export function RepertorioDetalheSheet({
   const detalhe = useRepertorio(codigo);
   const [dismissal, setDismissal] = useState({ codigo, closing: false });
   const closing = dismissal.codigo === codigo && dismissal.closing;
+  const open = detalheRepertorioAberto(codigo);
+  useSheetVisibility('repertorio-detail', open);
   const fechar = useCallback(() => {
     void navigate(caminhoListaRepertorio(query), {
       preventScrollReset: true,
@@ -76,7 +79,7 @@ export function RepertorioDetalheSheet({
 
   return (
     <Dialog.Root
-      open={detalheRepertorioAberto(codigo)}
+      open={open}
       onOpenChange={(open) => !open && setDismissal({ codigo, closing: true })}
     >
       <Dialog.Portal>
@@ -126,8 +129,7 @@ export function RepertorioDialogFrame({
   const scrimOpacity = useTransform(
     y,
     (offset) =>
-      0.32 *
-      (1 - progressoDoSheet(offset, panelRef.current?.offsetHeight ?? 1)),
+      0.6 * (1 - progressoDoSheet(offset, panelRef.current?.offsetHeight ?? 1)),
   );
 
   const finishMovement = useCallback(() => {
@@ -270,7 +272,7 @@ export function RepertorioDialogFrame({
           data-testid="repertorio-overlay"
           className="fixed inset-0 z-40 bg-black"
           initial={{ opacity: 0 }}
-          animate={{ opacity: closing ? 0 : desktop ? 0.32 : undefined }}
+          animate={{ opacity: closing ? 0 : desktop ? 0.6 : undefined }}
           style={desktop ? undefined : { opacity: scrimOpacity }}
           transition={reduceMotion ? reducedMotionFade : { duration: 0.18 }}
         />
