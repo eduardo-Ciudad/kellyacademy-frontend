@@ -128,6 +128,7 @@ export type ResumoRedacao = {
   status: StatusRedacao;
   enviadaEm: string;
   notaTotal: number | null;
+  anulada?: boolean;
 };
 
 export type Competencia = {
