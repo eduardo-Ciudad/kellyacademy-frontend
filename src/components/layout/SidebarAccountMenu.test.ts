@@ -69,6 +69,16 @@ function renderMenu(
 }
 
 describe('SidebarAccountMenu', () => {
+  it('monta o nome de exibição com nome, e-mail e entrada inesperada', () => {
+    expect(nomeDoUsuario('Maria da Silva Souza', 'maria@academy.com')).toBe(
+      'Maria Souza',
+    );
+    expect(nomeDoUsuario(null, 'aluna.teste@academy.com')).toBe('aluna.teste');
+    expect(nomeDoUsuario(undefined, 'usuario-sem-arroba')).toBe(
+      'usuario-sem-arroba',
+    );
+  });
+
   it('renderiza o plano Grátis no botão e no item do menu', async () => {
     planoState.dados = planoGratis;
     const user = userEvent.setup();
