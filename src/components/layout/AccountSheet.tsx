@@ -19,6 +19,7 @@ import { useIsAdmin } from '@/hooks/useMe';
 import { usePlano } from '@/hooks/usePlano';
 import { linkPlanos, rastrear } from '@/lib/eventos';
 import { rotuloPlano } from '@/lib/rotuloPlano';
+import { useSheetVisibility } from '@/components/layout/SheetState';
 
 export function AccountSheet({
   open,
@@ -35,6 +36,7 @@ export function AccountSheet({
   const contentRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<number | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
+  useSheetVisibility('account', open);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if ((contentRef.current?.scrollTop ?? 0) > 0) return;
