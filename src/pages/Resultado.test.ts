@@ -3,6 +3,7 @@ import {
   competenciaParaAbrir,
   jaAnimouNota,
   marcarNotaAnimada,
+  deveMostrarContextoFoco,
 } from '@/lib/resultado';
 
 describe('competenciaParaAbrir', () => {
@@ -75,5 +76,19 @@ describe('controle da animação da nota', () => {
     };
 
     expect(jaAnimouNota('redacao-3', storage)).toBe(true);
+  });
+});
+
+describe('contexto entre menor nota e foco geral', () => {
+  it('aparece quando as competências são diferentes', () => {
+    expect(deveMostrarContextoFoco(2, 3)).toBe(true);
+  });
+
+  it('não aparece quando as competências são iguais', () => {
+    expect(deveMostrarContextoFoco(2, 2)).toBe(false);
+  });
+
+  it('não aparece quando o foco geral está indisponível', () => {
+    expect(deveMostrarContextoFoco(2, null)).toBe(false);
   });
 });
