@@ -8,6 +8,13 @@ export function competenciaParaAbrir<Numero extends number>(
   ).numero;
 }
 
+export function deveMostrarContextoFoco(
+  menorNota: number | null,
+  focoGeral: number | null,
+) {
+  return menorNota !== null && focoGeral !== null && menorNota !== focoGeral;
+}
+
 type ResultadoStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 function notaAnimadaKey(id: string) {
