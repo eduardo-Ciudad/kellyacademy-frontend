@@ -166,17 +166,19 @@ export function JuliaChat({
               !enviar.isPending &&
               !erro && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {sugestoesIniciais(avaliacao).map((sugestao) => (
-                    <button
-                      type="button"
-                      key={sugestao}
-                      onClick={() => void enviarPergunta(sugestao)}
-                      disabled={limite}
-                      className="focus-ring border-control hover:bg-surface-2 rounded-pill min-h-11 border px-3.5 py-2 text-left text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {sugestao}
-                    </button>
-                  ))}
+                  {sugestoesIniciais(avaliacao, foco?.competencia).map(
+                    (sugestao) => (
+                      <button
+                        type="button"
+                        key={sugestao}
+                        onClick={() => void enviarPergunta(sugestao)}
+                        disabled={limite}
+                        className="focus-ring border-control hover:bg-surface-2 rounded-pill min-h-11 border px-3.5 py-2 text-left text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {sugestao}
+                      </button>
+                    ),
+                  )}
                 </div>
               )}
             {enviar.isPending && perguntaPendente && (
