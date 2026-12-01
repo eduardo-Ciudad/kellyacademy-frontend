@@ -90,10 +90,12 @@ export function SidebarAccountMenu({
           className="bg-surface border-control shadow-raised absolute right-0 bottom-[calc(100%+8px)] left-0 z-30 rounded-[14px] border p-1.5"
         >
           <div className="min-w-0 px-2.5 py-2">
-            <p className="text-text truncate text-[13px] font-semibold">
+            <p className="text-text text-[13px] leading-5 font-semibold">
               {name}
             </p>
-            <p className="text-text-3 mt-0.5 truncate text-xs">{email}</p>
+            <p className="text-text-3 mt-0.5 text-xs leading-4 break-all">
+              {email}
+            </p>
           </div>
           <div className="bg-control my-1 h-px" />
           <MenuLink
