@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRedacoes } from '@/hooks/useRedacoes';
 import { useTemas } from '@/hooks/useTemas';
+import { resumoMediaGeral } from '@/lib/evolucao';
 import { rotuloTema } from '@/lib/temas';
 import type { ResumoRedacao, Tema } from '@/types/api';
 
@@ -30,14 +31,8 @@ export function Historico() {
   const avaliadas = redacoes.filter(
     (redacao) => redacao.status === 'AVALIADA' && redacao.notaTotal !== null,
   );
-  const average = avaliadas.length
-    ? Math.round(
-        avaliadas.reduce(
-          (total, redacao) => total + (redacao.notaTotal ?? 0),
-          0,
-        ) / avaliadas.length,
-      )
-    : null;
+  const resumoMedia = resumoMediaGeral(avaliadas);
+  const average = resumoMedia.media;
   const best = avaliadas.length
     ? Math.max(...avaliadas.map((redacao) => redacao.notaTotal ?? 0))
     : null;
@@ -87,7 +82,13 @@ export function Historico() {
         <ErrorState onRetry={refetch} />
       ) : (
         <>
-          <Metrics corrected={avaliadas.length} average={average} best={best} />
+          <Metrics
+            corrected={avaliadas.length}
+            average={average}
+            averageCount={resumoMedia.quantidade}
+            hasCancelled={resumoMedia.quantidade < avaliadas.length}
+            best={best}
+          />
           {redacoes.length === 0 ? (
             <EmptyState />
           ) : (
@@ -117,20 +118,42 @@ export function Historico() {
 function Metrics({
   corrected,
   average,
+  averageCount,
+  hasCancelled,
   best,
 }: {
   corrected: number;
   average: number | null;
+  averageCount: number;
+  hasCancelled: boolean;
   best: number | null;
 }) {
   const metrics = [
-    ['Redações corrigidas', 'Corrigidas', corrected.toString()],
-    ['Média', 'Média', average?.toString() ?? '—'],
-    ['Melhor nota', 'Melhor', best?.toString() ?? '—'],
+    {
+      desktopLabel: 'Redações corrigidas',
+      mobileLabel: 'Corrigidas',
+      value: corrected.toString(),
+    },
+    {
+      desktopLabel: 'Média geral',
+      mobileLabel: 'Média geral',
+      value: average?.toString() ?? '—',
+      hint:
+        average !== null
+          ? hasCancelled
+            ? `${averageCount} redações válidas`
+            : `todas as ${averageCount} redações`
+          : undefined,
+    },
+    {
+      desktopLabel: 'Melhor nota',
+      mobileLabel: 'Melhor',
+      value: best?.toString() ?? '—',
+    },
   ];
   return (
     <div className="grid grid-cols-3 gap-2 px-5 pb-4 lg:mt-6 lg:gap-4 lg:px-0 lg:pb-0">
-      {metrics.map(([desktopLabel, mobileLabel, value]) => (
+      {metrics.map(({ desktopLabel, mobileLabel, value, hint }) => (
         <div
           key={desktopLabel}
           className="bg-surface rounded-inner flex flex-col gap-0.5 p-3 lg:gap-1.5 lg:rounded-[18px] lg:px-[22px] lg:py-5"
@@ -142,6 +165,11 @@ function Metrics({
           <span className="tabular text-text text-[22px] font-bold lg:text-[32px]">
             {value}
           </span>
+          {hint ? (
+            <span className="text-text-3 mt-0.5 text-[11px] lg:text-[13px]">
+              {hint}
+            </span>
+          ) : null}
         </div>
       ))}
     </div>
