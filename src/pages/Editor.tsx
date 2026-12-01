@@ -29,6 +29,12 @@ import { useTemas } from '@/hooks/useTemas';
 import { alternarTemaPossivelMutationKey } from '@/hooks/useTemasPossiveis';
 import { useUsuario } from '@/hooks/useUsuario';
 import { api, ApiError } from '@/lib/api';
+import {
+  canSubmitEssay,
+  countWords,
+  MAX_CHARACTERS,
+  minimumWordsError,
+} from '@/lib/editorValidation';
 import { temTrechoIlegivel } from '@/lib/transcricao';
 import { queryClient } from '@/lib/queryClient';
 import { rotuloTema } from '@/lib/temas';
@@ -47,11 +53,6 @@ type EditorBanner = {
   linkLabel?: string;
   retry?: boolean;
 };
-
-function countWords(text: string) {
-  const trimmed = text.trim();
-  return trimmed ? trimmed.split(/\s+/).length : 0;
-}
 
 function firstMessage(value?: string | string[]) {
   if (!value) return undefined;
@@ -77,6 +78,7 @@ export function Editor() {
   );
   const [mode, setMode] = useState<EditorMode>('editing');
   const [banner, setBanner] = useState<EditorBanner>();
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [limitOpen, setLimitOpen] = useState(false);
   const [limitData, setLimitData] = useState<{
@@ -97,15 +99,19 @@ export function Editor() {
   const words = countWords(texto);
   const characters = texto.length;
   const empty = !texto.trim();
-  const overLimit = characters > 5000;
+  const overLimit = characters > MAX_CHARACTERS;
   const ilegivel = temTrechoIlegivel(texto);
-  const submitReason = empty
-    ? 'Escreva sua redação antes de enviar.'
-    : overLimit
-      ? 'Reduza o texto para no máximo 5.000 caracteres.'
-      : ilegivel
-        ? 'Troque o trecho [ilegível] pela palavra certa antes de enviar.'
-        : null;
+  const minimumError = minimumWordsError(words, submitAttempted);
+  const submitReason = overLimit
+    ? 'Reduza o texto para no máximo 5.000 caracteres.'
+    : ilegivel
+      ? 'Troque o trecho [ilegível] pela palavra certa antes de enviar.'
+      : minimumError;
+  const canSubmit = canSubmitEssay({
+    words,
+    characters,
+    hasIllegibleText: ilegivel,
+  });
 
   useEffect(() => {
     if (!texto) setOrigem('DIGITADO');
@@ -133,7 +139,8 @@ export function Editor() {
   }, [mode, rascunho]);
 
   async function submitRedacao() {
-    if (!tema || empty || overLimit || atingido || sendingRef.current) return;
+    setSubmitAttempted(true);
+    if (!tema || !canSubmit || atingido || sendingRef.current) return;
     sendingRef.current = true;
     allowNavigationRef.current = false;
     rascunho.salvarAgora();
@@ -319,9 +326,14 @@ export function Editor() {
           <Camera size={16} />
           Enviar foto
         </Button>
+        {words < 80 && (
+          <span className="text-text-3 hidden text-xs xl:inline">
+            Disponível a partir de 80 palavras
+          </span>
+        )}
         <Button
           onClick={() => void submitRedacao()}
-          disabled={Boolean(submitReason) || atingido}
+          disabled={!canSubmit || atingido}
           className="hidden lg:flex"
         >
           <SparkIcon size={16} double={false} />
@@ -403,6 +415,12 @@ export function Editor() {
               id="texto"
               value={texto}
               onChange={(event) => setTexto(event.target.value)}
+              onKeyDown={(event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                  event.preventDefault();
+                  void submitRedacao();
+                }
+              }}
               className="text-text min-h-0 flex-1 resize-none border-0 bg-transparent p-5 text-base leading-[1.8] outline-none lg:px-10 lg:py-8 lg:text-[17px] lg:leading-[1.85]"
               placeholder={
                 empty
@@ -419,6 +437,7 @@ export function Editor() {
                     · <strong className="text-text">{characters}</strong>/5.000
                   </span>
                 </span>
+                <span className="text-text-3">mínimo 80 palavras</span>
                 <span className="text-text-3 flex items-center gap-1.5 lg:hidden">
                   {rascunho.salvo && (
                     <>
@@ -451,25 +470,26 @@ export function Editor() {
           </div>
 
           <div className="border-border-subtle flex shrink-0 flex-col gap-2.5 border-t px-4 pt-3 pb-5 lg:border-0 lg:p-0">
-            {words < 80 && (
-              <div className="bg-warning-bg rounded-input flex items-center gap-2 px-3 py-2.5 text-[13px] text-[#E8D9B0]">
-                <AlertTriangle className="text-warning shrink-0" size={15} />
-                Faltam {80 - words} palavras para o mínimo de 80
-              </div>
-            )}
             {submitReason && (
               <p role="alert" className="text-danger text-center text-xs">
                 {submitReason}
               </p>
             )}
-            <Button
-              onClick={() => void submitRedacao()}
-              disabled={Boolean(submitReason) || atingido}
-              className="h-[52px] w-full text-base lg:hidden"
-            >
-              <SparkIcon size={17} double={false} />
-              Enviar para correção
-            </Button>
+            <div className="flex items-center gap-3 lg:hidden">
+              {words < 80 && (
+                <span className="text-text-3 max-w-28 text-xs leading-4">
+                  Disponível a partir de 80 palavras
+                </span>
+              )}
+              <Button
+                onClick={() => void submitRedacao()}
+                disabled={!canSubmit || atingido}
+                className="h-[52px] min-w-0 flex-1 text-base"
+              >
+                <SparkIcon size={17} double={false} />
+                Enviar para correção
+              </Button>
+            </div>
           </div>
         </section>
 
