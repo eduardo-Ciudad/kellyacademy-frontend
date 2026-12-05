@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { HeroShaderBg } from '@/components/landing/fx/HeroShaderBg';
 import { EASE_OUT } from '@/components/landing/fx/motion';
+import { LANDING_CTA_PATH, trackLandingCtaClick } from '@/lib/landingCta';
 
 const heroContentVariants = {
   hidden: { opacity: 0, y: 8 },
@@ -34,7 +35,7 @@ export function Hero() {
     >
       <HeroShaderBg />
 
-      <motion.div className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col items-center text-center">
+      <motion.div data-hero-content className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col items-center text-center">
         <motion.p
           variants={heroContentVariants}
           {...motionProps}
@@ -66,7 +67,8 @@ export function Hero() {
           className="desk:w-auto mt-8 flex w-full flex-wrap justify-center gap-3"
         >
           <Link
-            to="/criar-conta"
+            to={LANDING_CTA_PATH}
+            onClick={() => trackLandingCtaClick('hero', { layout: 'desktop' })}
             id="hero-primary-cta"
             className="focus-ring rounded-pill desk:min-h-14 desk:w-auto desk:text-body inline-flex h-[54px] w-full items-center justify-center bg-white px-7 text-[16.5px] font-semibold text-[#0b1b3a] transition-colors hover:bg-white/90 active:bg-white/85 motion-reduce:transition-none"
           >
@@ -85,7 +87,7 @@ export function Hero() {
           {...motionProps}
           className="desk:w-auto desk:text-small mt-[18px] w-full text-center font-mono text-xs text-white/60"
         >
-          4 correções grátis por mês · sem cartão
+          4 correções grátis por mês · sem cartão · entre com Google
         </motion.p>
       </motion.div>
     </section>
