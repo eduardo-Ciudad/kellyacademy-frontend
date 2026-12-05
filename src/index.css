@@ -162,20 +162,20 @@ html {
 
 @layer components {
   .hero-shader-blob {
-    will-change: transform;
+    will-change: auto;
   }
 
   @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
     .hero-shader-blob-blue {
-      animation: hero-blob-blue 22s ease-in-out infinite alternate;
+      animation: none;
     }
 
     .hero-shader-blob-violet {
-      animation: hero-blob-violet 26s ease-in-out infinite alternate;
+      animation: none;
     }
 
     .hero-shader-blob-teal {
-      animation: hero-blob-teal 18s ease-in-out infinite alternate;
+      animation: none;
     }
   }
 
@@ -237,6 +237,39 @@ html {
   from {
     opacity: 0;
   }
+}
+
+@keyframes correction-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes mobile-section-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobile-editorial-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scan-line {
+  0%, 12% { transform: translateY(0); }
+  88%, 100% { transform: translateY(250px); }
 }
 
 @keyframes repertorio-panel-in {
