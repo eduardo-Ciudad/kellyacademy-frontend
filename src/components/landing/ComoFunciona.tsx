@@ -1,38 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { LineReveal } from '@/components/landing/fx/LineReveal';
+import { CICLO_STEPS } from '@/components/landing/data/ciclo';
 
-const STEPS = [
-  {
-    number: '01',
-    title: 'Diagnóstico',
-    description: 'Envie a redação e descubra seu ponto mais fraco.',
-    stageLabel:
-      'Uma redação é analisada e a proposta de intervenção é identificada como o ponto mais fraco.',
-  },
-  {
-    number: '02',
-    title: 'Estudo',
-    description:
-      'Repertório e explicações na competência que mais tira pontos.',
-    stageLabel:
-      'Uma ficha de repertório sobre Paulo Freire apresenta educação dialógica, autonomia e leitura crítica do mundo.',
-  },
-  {
-    number: '03',
-    title: 'Prática',
-    description: 'Temas de edições anteriores e possíveis temas de 2026.',
-    stageLabel:
-      'Três propostas de redação aparecem em sequência, com o tema do ENEM 2025 pronto para começar.',
-  },
-  {
-    number: '04',
-    title: 'Nova avaliação',
-    description: 'Escreva de novo e veja cada competência evoluir.',
-    stageLabel:
-      'A nota estimada sobe de 640 para 680 e a competência cinco evolui de 120 para 160 pontos.',
-  },
+const STAGE_LABELS = [
+  'Uma redação é analisada e a proposta de intervenção é identificada como o ponto mais fraco.',
+  'Uma ficha de repertório sobre Paulo Freire apresenta educação dialógica, autonomia e leitura crítica do mundo.',
+  'Três propostas de redação aparecem em sequência, com o tema do ENEM 2025 pronto para começar.',
+  'A nota estimada sobe de 640 para 680 e a competência cinco evolui de 120 para 160 pontos.',
 ] as const;
+
+const STEPS = CICLO_STEPS.map((step, index) => ({
+  number: step.numero,
+  title: step.titulo,
+  description: step.descricao,
+  stageLabel: STAGE_LABELS[index],
+}));
 
 const EASE = [0.22, 0.8, 0.26, 1] as const;
 
@@ -74,10 +58,10 @@ export function ComoFunciona() {
       }}
     >
       <div className="mx-auto max-w-[1200px]">
-        <h2 className="font-display text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance">
+        <LineReveal as="h2" className="font-display text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance">
           Um ciclo que aprende com você.{' '}
           <span className="text-text-3">Treine onde mais perde.</span>
-        </h2>
+        </LineReveal>
 
         <div className="mt-14 grid items-center gap-12 min-[900px]:mt-[72px] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] min-[900px]:gap-16">
           <div>
