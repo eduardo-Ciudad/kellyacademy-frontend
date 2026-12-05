@@ -12,20 +12,12 @@ import {
   type Ciclo,
   type ValorComparativo,
 } from '@/components/landing/data/planos';
-import { PlanosMobile } from '@/components/landing/PlanosMobile';
-import { useIsMobileLanding } from '@/components/landing/fx/useIsMobileLanding';
-import { useAuth } from '@/lib/auth';
-import { acaoBotaoPro, pagamentoHabilitado } from '@/lib/assinatura';
-import { rastrear } from '@/lib/eventos';
+import { LineReveal } from '@/components/landing/fx/LineReveal';
+import { usePlanoActions } from '@/components/landing/hooks/usePlanoActions';
 
 export function Planos() {
-  const isMobile = useIsMobileLanding();
   const [ciclo, setCiclo] = useState<Ciclo>('mensal');
-  return isMobile ? (
-    <PlanosMobile ciclo={ciclo} onCicloChange={setCiclo} />
-  ) : (
-    <PlanosDesktop ciclo={ciclo} onCicloChange={setCiclo} />
-  );
+  return <PlanosDesktop ciclo={ciclo} onCicloChange={setCiclo} />;
 }
 
 function PlanosDesktop({
@@ -38,10 +30,10 @@ function PlanosDesktop({
   return (
     <section id="planos" className="landing-section scroll-mt-20 px-6">
       <header className="mx-auto max-w-[760px] text-center">
-        <h2 className="font-display text-text text-[56px] leading-[1.04] font-light tracking-[-0.04em]">
+        <LineReveal as="h2" className="font-display text-text text-[56px] leading-[1.04] font-light tracking-[-0.04em]">
           {textosPlanos.tituloInicio}{' '}
           <span className="text-text-3">{textosPlanos.tituloFim}</span>
-        </h2>
+        </LineReveal>
         <p className="text-text-2 mx-auto mt-5 max-w-[680px] text-[17px] leading-[1.6]">
           {textosPlanos.descricao}
         </p>
@@ -121,11 +113,7 @@ function CicloSelector({
 function PlanoCard({ tipo, ciclo }: { tipo: 'gratis' | 'pro'; ciclo: Ciclo }) {
   const plano = planos[tipo];
   const pro = tipo === 'pro';
-  const { isAuthenticated } = useAuth();
-  const acaoPro = acaoBotaoPro({
-    pagamentoHabilitado,
-    logado: isAuthenticated,
-  });
+  const { proAction: acaoPro, trackPro, trackGratis } = usePlanoActions('desktop');
   return (
     <article
       data-plan-card={tipo}
@@ -173,8 +161,10 @@ function PlanoCard({ tipo, ciclo }: { tipo: 'gratis' | 'pro'; ciclo: Ciclo }) {
           to={pro ? acaoPro : planos.gratis.destino}
           onClick={
             pro
-              ? () => rastrear('upsell_clicado', { origem: 'landing' })
-              : undefined
+              ? () => {
+                  trackPro();
+                }
+            : trackGratis
           }
           className={`focus-ring mt-auto flex min-h-13 items-center justify-center rounded-full border px-5 text-center text-[15px] font-semibold transition-colors motion-reduce:transition-none ${pro ? 'border-accent bg-accent hover:bg-accent-hover text-white' : 'text-text hover:bg-surface-2 border-[#3a3b3c]'}`}
         >
