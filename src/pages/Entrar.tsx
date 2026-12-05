@@ -157,7 +157,7 @@ export function Entrar() {
             Continue de onde parou.
           </p>
           {googleDisponivel && (
-            <div className="mt-5 flex flex-col gap-4">
+            <div className="mt-5 flex flex-col">
               <BotaoGoogle
                 context="signin"
                 loading={googleMutation.isPending}
@@ -203,7 +203,7 @@ export function Entrar() {
 
         <fieldset
           disabled={loginMutation.isPending || googleMutation.isPending}
-          className="mt-6 flex min-w-0 flex-col gap-4"
+          className={`${googleDisponivel ? 'mt-0' : 'mt-6'} flex min-w-0 flex-col gap-4`}
         >
           <div>
             <label

@@ -76,7 +76,7 @@ describe('BotaoGoogle', () => {
     expect(renderButton).toHaveBeenCalledWith(
       expect.any(HTMLElement),
       expect.objectContaining({
-        theme: 'filled_black',
+        theme: 'outline',
         size: 'large',
         shape: 'pill',
         text: 'continue_with',

@@ -246,14 +246,14 @@ export function CriarConta() {
         </div>
 
         {googleDisponivel && (
-          <div className="mt-5 flex flex-col gap-3">
+          <div className="mt-5 flex flex-col">
             <BotaoGoogle
               context="signup"
               loading={googleMutation.isPending}
               onCredential={(credential) => void onGoogleCredential(credential)}
               onLoadError={() => setGoogleDisponivel(false)}
             />
-            <p className="text-text-3 text-center text-xs leading-5">
+            <p className="text-text-3 mt-3 text-center text-xs leading-5">
               Ao continuar com o Google, você aceita os{' '}
               <Link
                 to="/termos"
@@ -275,7 +275,7 @@ export function CriarConta() {
 
         <fieldset
           disabled={isSubmitting || googleMutation.isPending}
-          className="flex min-w-0 flex-col gap-4 lg:mt-[18px] lg:gap-[18px]"
+          className={`${googleDisponivel ? 'lg:mt-0' : 'lg:mt-[18px]'} flex min-w-0 flex-col gap-4 lg:gap-[18px]`}
         >
           <div>
             <label
