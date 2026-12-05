@@ -29,7 +29,7 @@ describe('conteúdo dos planos', () => {
       '3 correções por dia',
       '3 transcrições por foto por dia',
       'Repertório completo, em todos os eixos',
-      'Possíveis temas do ENEM 2026',
+      'Possíveis temas do próximo ENEM',
       'Assistente Júlia: tire dúvidas sobre cada correção',
     ]);
     expect(textosPlanos.descricao).toBe(
@@ -60,7 +60,7 @@ describe('conteúdo dos planos', () => {
         pro: '3 por dia',
       },
       { nome: 'Banco de temas oficiais do ENEM', gratis: true, pro: true },
-      { nome: 'Possíveis temas do ENEM 2026', gratis: false, pro: true },
+      { nome: 'Possíveis temas do próximo ENEM', gratis: false, pro: true },
       {
         nome: 'Repertório',
         gratis: 'Essencial (1 por problema)',
