@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { KellyLogo } from '@/components/brand/KellyLogo';
 import { DUR, EASE_OUT } from '@/components/landing/fx/motion';
 import { scrollToLandingAnchor } from '@/components/landing/scrollToLandingAnchor';
+import { LANDING_CTA_PATH, trackLandingCtaClick } from '@/lib/landingCta';
 
 const navLinks = [
   ['Repertório', '#repertorio'],
@@ -131,10 +132,11 @@ export function LandingNav() {
             Entrar
           </Link>
           <Link
-            to="/criar-conta"
+            to={LANDING_CTA_PATH}
+            onClick={() => trackLandingCtaClick('nav', { layout: 'desktop' })}
             className="focus-ring bg-accent hover:bg-accent-hover rounded-pill desk:inline-flex hidden min-h-11 items-center px-5 text-sm font-semibold text-white transition-colors motion-reduce:transition-none"
           >
-            Começar grátis
+            Corrigir grátis
           </Link>
         </div>
       </nav>
