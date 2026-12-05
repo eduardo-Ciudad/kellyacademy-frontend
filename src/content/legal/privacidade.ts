@@ -20,6 +20,7 @@ export const privacidade: LegalDoc = {
       id: 'dados-coletados',
       title: 'Quais dados coletamos',
       paragraphs: [
+        'No login com Google, recebemos do Google apenas nome, e-mail e um identificador da conta Google, usados só para criar e identificar a conta. Não recebemos a senha do Google nem acesso a outros dados da conta.',
         'Coletamos apenas o necessário para a plataforma funcionar:',
       ],
       items: [
