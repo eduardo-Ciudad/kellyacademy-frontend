@@ -8,10 +8,10 @@ import {
 const visibleLandingFiles = [
   'HeroMock.tsx',
   'Recursos.tsx',
-  'RecursosMobile.tsx',
+  'mobile/MobileRecursos.tsx',
   'RedacaoScroll.tsx',
   'Planos.tsx',
-  'PlanosMobile.tsx',
+  'mobile/MobilePlanos.tsx',
 ] as const;
 
 describe('conteúdo público da landing', () => {
