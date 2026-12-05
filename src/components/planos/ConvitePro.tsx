@@ -18,7 +18,7 @@ const textos: Record<RecursoPro, { titulo: string; descricao: string }> = {
       'Ela explica cada ponto da sua correção, competência por competência.',
   },
   TEMAS_POSSIVEIS: {
-    titulo: 'Os possíveis temas do ENEM 2026 estão no plano Pro',
+    titulo: 'Os possíveis temas do próximo ENEM estão no plano Pro',
     descricao:
       'Uma lista pesquisada com os temas mais prováveis, com eixo e argumentos para treinar.',
   },
