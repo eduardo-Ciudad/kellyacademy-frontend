@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { AvisoEntregaEmail } from '@/components/auth/AvisoEntregaEmail';
+import { BotaoGoogle, DivisorGoogle } from '@/components/auth/BotaoGoogle';
 import { FieldError, FormBanner } from '@/components/auth/FormFeedback';
 import { PasswordField } from '@/components/auth/PasswordField';
 import {
@@ -16,10 +17,12 @@ import {
 } from '@/components/auth/ReenviarVerificacao';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { mensagemErroLoginGoogle, useLoginGoogle } from '@/hooks/useLoginGoogle';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { destinoAposLogin } from '@/lib/authDestination';
 import { pagamentoHabilitado } from '@/lib/assinatura';
-import { linkPlanos, origemDaUrl } from '@/lib/eventos';
+import { origemDaUrl } from '@/lib/eventos';
 import { usePageMeta } from '@/lib/usePageMeta';
 import type {
   CadastroRequest,
@@ -69,6 +72,9 @@ export function CriarConta() {
     ? `/entrar?plano=pro&origem=${origem}`
     : '/entrar';
   const [formError, setFormError] = useState<string>();
+  const [googleDisponivel, setGoogleDisponivel] = useState(
+    Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID),
+  );
   const [emailPendente, setEmailPendente] = useState<string>();
   const [emailReenviado, setEmailReenviado] = useState(false);
   const {
@@ -81,6 +87,19 @@ export function CriarConta() {
     resolver: zodResolver(cadastroSchema),
     defaultValues: { nome: '', email: '', senha: '' },
   });
+  const googleMutation = useLoginGoogle();
+
+  const onGoogleCredential = async (credential: string) => {
+    setFormError(undefined);
+    try {
+      await googleMutation.mutateAsync(credential);
+      void navigate(destinoAposLogin({ planoProSolicitado, origem }), {
+        replace: true,
+      });
+    } catch (error) {
+      setFormError(mensagemErroLoginGoogle(error));
+    }
+  };
 
   const cadastroMutation = useMutation({
     mutationFn: (payload: CadastroRequest) =>
@@ -138,7 +157,7 @@ export function CriarConta() {
         },
         payload.nome,
       );
-      void navigate(planoProSolicitado ? linkPlanos(origem) : '/', {
+      void navigate(destinoAposLogin({ planoProSolicitado, origem }), {
         replace: true,
       });
     } catch {
@@ -226,7 +245,38 @@ export function CriarConta() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-4 lg:mt-[18px] lg:gap-[18px]">
+        {googleDisponivel && (
+          <div className="mt-5 flex flex-col gap-3">
+            <BotaoGoogle
+              context="signup"
+              loading={googleMutation.isPending}
+              onCredential={(credential) => void onGoogleCredential(credential)}
+              onLoadError={() => setGoogleDisponivel(false)}
+            />
+            <p className="text-text-3 text-center text-xs leading-5">
+              Ao continuar com o Google, você aceita os{' '}
+              <Link
+                to="/termos"
+                className="focus-ring text-accent-text hover:text-accent-text-hover rounded-sm underline decoration-current/40 underline-offset-2"
+              >
+                Termos de Uso
+              </Link>{' '}
+              e a{' '}
+              <Link
+                to="/privacidade"
+                className="focus-ring text-accent-text hover:text-accent-text-hover rounded-sm underline decoration-current/40 underline-offset-2"
+              >
+                Política de Privacidade
+              </Link>
+            </p>
+            <DivisorGoogle />
+          </div>
+        )}
+
+        <fieldset
+          disabled={isSubmitting || googleMutation.isPending}
+          className="flex min-w-0 flex-col gap-4 lg:mt-[18px] lg:gap-[18px]"
+        >
           <div>
             <label
               htmlFor="nome"
@@ -313,13 +363,14 @@ export function CriarConta() {
               </span>
             )}
           </div>
-        </div>
+        </fieldset>
 
         <div className="mt-auto flex flex-col gap-3.5 pt-5 lg:mt-1 lg:gap-[18px] lg:pt-0">
           <FormBanner message={formError} />
           <Button
             type="submit"
             loading={isSubmitting}
+            disabled={googleMutation.isPending}
             className="h-[52px] w-full text-base"
           >
             {isSubmitting ? 'Criando conta…' : 'Criar conta'}

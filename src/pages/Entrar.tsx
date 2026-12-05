@@ -12,6 +12,7 @@ import {
 import { z } from 'zod';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { AvisoEntregaEmail } from '@/components/auth/AvisoEntregaEmail';
+import { BotaoGoogle, DivisorGoogle } from '@/components/auth/BotaoGoogle';
 import { FieldError, FormBanner } from '@/components/auth/FormFeedback';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { ReenviarVerificacao } from '@/components/auth/ReenviarVerificacao';
@@ -20,8 +21,10 @@ import { Input } from '@/components/ui/Input';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { pagamentoHabilitado } from '@/lib/assinatura';
-import { linkPlanos, origemDaUrl } from '@/lib/eventos';
+import { origemDaUrl } from '@/lib/eventos';
+import { destinoAposLogin } from '@/lib/authDestination';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { mensagemErroLoginGoogle, useLoginGoogle } from '@/hooks/useLoginGoogle';
 import type { LoginRequest, LoginResponse } from '@/types/api';
 
 const loginSchema = z.object({
@@ -63,6 +66,9 @@ export function Entrar() {
   const [emailNaoVerificadoDetail, setEmailNaoVerificadoDetail] =
     useState<string>();
   const [emailReenviado, setEmailReenviado] = useState(false);
+  const [googleDisponivel, setGoogleDisponivel] = useState(
+    Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID),
+  );
   const {
     register,
     watch,
@@ -73,6 +79,24 @@ export function Entrar() {
     defaultValues: { email: state?.email ?? '', senha: '' },
   });
   const emailDigitado = watch('email');
+  const googleMutation = useLoginGoogle();
+
+  const onGoogleCredential = async (credential: string) => {
+    setFormError(undefined);
+    try {
+      await googleMutation.mutateAsync(credential);
+      void navigate(
+        destinoAposLogin({
+          planoProSolicitado,
+          origem,
+          from: state?.from,
+        }),
+        { replace: true },
+      );
+    } catch (error) {
+      setFormError(mensagemErroLoginGoogle(error));
+    }
+  };
 
   const loginMutation = useMutation({
     mutationFn: (credentials: LoginRequest) =>
@@ -98,13 +122,14 @@ export function Entrar() {
         expiraEm: response.expiraEm,
         email,
       });
-      const from = state?.from;
-      const destination = planoProSolicitado
-        ? linkPlanos(origem)
-        : from
-          ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
-          : '/';
-      void navigate(destination, { replace: true });
+      void navigate(
+        destinoAposLogin({
+          planoProSolicitado,
+          origem,
+          from: state?.from,
+        }),
+        { replace: true },
+      );
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.status === 403 && error.codigo === 'EMAIL_NAO_VERIFICADO') {
@@ -131,6 +156,17 @@ export function Entrar() {
           <p className="text-text-2 text-base leading-[1.55]">
             Continue de onde parou.
           </p>
+          {googleDisponivel && (
+            <div className="mt-5 flex flex-col gap-4">
+              <BotaoGoogle
+                context="signin"
+                loading={googleMutation.isPending}
+                onCredential={(credential) => void onGoogleCredential(credential)}
+                onLoadError={() => setGoogleDisponivel(false)}
+              />
+              <DivisorGoogle />
+            </div>
+          )}
         </div>
 
         {emailNaoVerificado && (
@@ -165,7 +201,10 @@ export function Entrar() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-col gap-4">
+        <fieldset
+          disabled={loginMutation.isPending || googleMutation.isPending}
+          className="mt-6 flex min-w-0 flex-col gap-4"
+        >
           <div>
             <label
               htmlFor="email"
@@ -211,13 +250,14 @@ export function Entrar() {
             />
             <FieldError id="senha-error" message={errors.senha?.message} />
           </div>
-        </div>
+        </fieldset>
 
         <div className="mt-auto flex flex-col gap-3.5 pt-6 lg:mt-5 lg:gap-5 lg:pt-0">
           <FormBanner message={formError} />
           <Button
             type="submit"
             loading={loginMutation.isPending}
+            disabled={googleMutation.isPending}
             className="h-[52px] w-full text-base"
           >
             {loginMutation.isPending ? 'Entrando…' : 'Entrar'}
