@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Reveal } from '@/components/landing/fx/Reveal';
+import { LineReveal } from '@/components/landing/fx/LineReveal';
 
 type SectionHeaderProps = {
   eyebrow?: ReactNode;
@@ -42,7 +43,9 @@ export function SectionHeader({
               {eyebrow}
             </p>
           ) : null}
-          <h2 className="text-text text-h2 mt-3.5 text-balance">{title}</h2>
+          <LineReveal as="h2" className="text-text text-h2 mt-3.5 text-balance">
+            {title}
+          </LineReveal>
         </div>
         {description ? (
           <p
