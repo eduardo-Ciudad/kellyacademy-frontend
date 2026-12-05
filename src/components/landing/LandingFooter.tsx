@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom';
 import { KellyLogo } from '@/components/brand/KellyLogo';
-import { useIsMobileLanding } from '@/components/landing/fx/useIsMobileLanding';
-import { LandingFooterMobile } from '@/components/landing/LandingFooterMobile';
 import { scrollToLandingAnchor } from '@/components/landing/scrollToLandingAnchor';
 import { openCookiePreferences } from '@/lib/consent';
 
@@ -12,9 +10,7 @@ const productLinks = [
 ] as const;
 
 export function LandingFooter() {
-  const isMobile = useIsMobileLanding();
-
-  return isMobile ? <LandingFooterMobile /> : <LandingFooterDesktop />;
+  return <LandingFooterDesktop />;
 }
 
 function LandingFooterDesktop() {
