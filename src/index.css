@@ -109,6 +109,7 @@
   --color-paper-ink: #1c1e21;
   --color-paper-body: #3a3d42;
   --color-paper-muted: #9a9ea6;
+  --color-paper-muted-strong: #6b6f76;
   --color-paper-soft: #5b5f66;
   --color-paper-line: #e1e3e7;
   --color-paper-margin: #f2c4ca;
@@ -372,13 +373,6 @@ body {
   @media (min-width: 40rem) {
     .landing-section {
       padding-block: 10rem;
-    }
-  }
-
-  @media (max-height: 760px) {
-    .redacao-mobile-card .redacao-paragraph {
-      font-size: 14px;
-      line-height: 24px;
     }
   }
 
