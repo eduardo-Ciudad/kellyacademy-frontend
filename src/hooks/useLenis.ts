@@ -8,7 +8,7 @@ export function useLenis() {
     const media = gsap.matchMedia();
 
     media.add('(min-width: 960px) and (prefers-reduced-motion: no-preference)', () => {
-      const lenis = new Lenis({ lerp: 0.1, anchors: true });
+      const lenis = new Lenis({ lerp: 0.12, anchors: true });
       const updateScrollTrigger = () => {
         ScrollTrigger.update();
       };
