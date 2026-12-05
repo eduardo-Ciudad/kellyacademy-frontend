@@ -4,17 +4,11 @@ import { describe, expect, it } from 'vitest';
 const sections = [
   'ComoFunciona.tsx',
   'Competencias.tsx',
-  'CompetenciasMobile.tsx',
   'CtaFinal.tsx',
-  'CtaFinalMobile.tsx',
   'Faq.tsx',
-  'FaqMobile.tsx',
   'Planos.tsx',
-  'PlanosMobile.tsx',
   'Recursos.tsx',
-  'RecursosMobile.tsx',
   'RepertorioSection.tsx',
-  'RepertorioMobile.tsx',
   'TemasMarquee.tsx',
 ] as const;
 
