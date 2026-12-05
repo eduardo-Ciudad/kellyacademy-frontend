@@ -62,8 +62,12 @@ export function AnalyticsConsent() {
   useEffect(() => {
     document.documentElement.dataset.cookieBannerVisible =
       String(bannerVisible);
+    if (!bannerVisible) {
+      document.documentElement.style.setProperty('--consent-h', '0px');
+    }
     return () => {
       delete document.documentElement.dataset.cookieBannerVisible;
+      document.documentElement.style.setProperty('--consent-h', '0px');
     };
   }, [bannerVisible]);
 
