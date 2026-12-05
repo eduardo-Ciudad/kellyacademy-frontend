@@ -16,7 +16,7 @@ export type GoogleIdentity = {
       renderButton: (
         parent: HTMLElement,
         options: {
-          theme: 'filled_black';
+          theme: 'outline' | 'filled_blue' | 'filled_black';
           size: 'large';
           shape: 'pill';
           text: 'continue_with';
@@ -79,4 +79,3 @@ export function loadGoogleIdentity(): Promise<GoogleIdentity> {
 
   return scriptPromise;
 }
-
