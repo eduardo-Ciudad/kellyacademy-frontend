@@ -13,6 +13,7 @@ export function BrandWatermark({
 }: BrandWatermarkProps) {
   return (
     <div
+      data-cta-watermark
       className={`pointer-events-none absolute select-none ${className}`}
       style={{ width }}
     >
