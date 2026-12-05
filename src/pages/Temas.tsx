@@ -98,7 +98,7 @@ export function Temas() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-base font-bold lg:text-lg">
-              Possíveis temas do ENEM 2026
+              Possíveis temas do próximo ENEM
               {!plano.isLoading && !plano.libera('TEMAS_POSSIVEIS') && (
                 <span className="bg-surface text-accent-text rounded-pill ml-2 inline-flex items-center gap-1 px-2 py-0.5 align-middle text-[11px] font-bold">
                   <Lock size={11} aria-hidden="true" /> Pro
@@ -114,7 +114,7 @@ export function Temas() {
               <span className="lg:hidden">
                 {temasPossiveisAdicionados > 0
                   ? `${temasPossiveisAdicionados} na sua lista`
-                  : 'Treine com recortes possíveis para 2026'}
+                  : 'Treine com recortes possíveis para a próxima prova'}
               </span>
             </span>
           </span>
