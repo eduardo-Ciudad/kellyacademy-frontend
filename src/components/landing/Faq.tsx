@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { FAQS } from '@/components/landing/data/faqs';
-import { FaqMobile } from '@/components/landing/FaqMobile';
 import { DUR, EASE_OUT } from '@/components/landing/fx/motion';
 import { RevealGroup, RevealItem } from '@/components/landing/fx/Reveal';
-import { useIsMobileLanding } from '@/components/landing/fx/useIsMobileLanding';
 import { SectionHeader } from '@/components/landing/ui/SectionHeader';
 
 export function Faq() {
-  const isMobile = useIsMobileLanding();
-
-  return isMobile ? <FaqMobile /> : <FaqDesktop />;
+  return <FaqDesktop />;
 }
 
 function FaqDesktop() {
