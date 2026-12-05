@@ -7,8 +7,17 @@ export function TemasMarquee() {
   const secondRow = temasEnem.slice(4);
 
   return (
-    <section aria-label="Temas" className="landing-section overflow-hidden">
-      <Reveal>
+    <section aria-label="Temas" className="landing-section relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40"
+        style={{
+          background:
+            'linear-gradient(to bottom, var(--color-paper-bg), var(--color-bg))',
+        }}
+      />
+      <div className="relative z-[1]">
+        <Reveal>
         <p className="text-text-3 text-eyebrow desk:px-6 desk:text-center mx-auto mb-[22px] max-w-[760px] px-4 text-left font-mono uppercase">
           TREINE COM TEMAS REAIS DO ENEM
         </p>
@@ -37,7 +46,8 @@ export function TemasMarquee() {
             ))}
           </Marquee>
         </div>
-      </Reveal>
+        </Reveal>
+      </div>
     </section>
   );
 }
