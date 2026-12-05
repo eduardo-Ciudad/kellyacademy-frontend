@@ -5,6 +5,8 @@ import { CookieCategoryRow } from '@/components/consent/CookieCategoryRow';
 import { ConsentSwitch } from '@/components/consent/ConsentSwitch';
 import { Button } from '@/components/ui/Button';
 import type { AnalyticsConsentChoice, Consent } from '@/lib/consent';
+import { useIsMobileLanding } from '@/components/landing/fx/useIsMobileLanding';
+import { useOverlayLock } from '@/components/landing/hooks/overlayStore';
 
 type CookieBannerProps = {
   currentConsent: Consent | null;
@@ -28,6 +30,21 @@ export function CookieBanner({
   const [analyticsEnabled, setAnalyticsEnabled] = useState(
     currentConsent?.analytics === 'granted',
   );
+  const isMobile = useIsMobileLanding();
+  useOverlayLock('cookie-banner', true);
+
+  useEffect(() => {
+    const banner = titleRef.current?.closest('section');
+    const publishHeight = () => document.documentElement.style.setProperty('--consent-h', `${banner?.getBoundingClientRect().height ?? 0}px`);
+    publishHeight();
+    if (!banner || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(publishHeight);
+    observer.observe(banner);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.setProperty('--consent-h', '0px');
+    };
+  }, [view, isMobile]);
 
   useEffect(() => {
     if (!openedFromPreferences) return;
@@ -63,18 +80,18 @@ export function CookieBanner({
   return (
     <section
       role="region"
-      aria-labelledby="cookie-banner-title"
+      aria-label="Preferências de cookies"
       onKeyDown={handleKeyDown}
-      className="border-border-subtle bg-surface/95 rounded-panel shadow-raised fixed right-3 bottom-[calc(12px+env(safe-area-inset-bottom))] left-3 z-50 overflow-hidden border p-5 backdrop-blur-md motion-safe:animate-[cookie-banner-in_180ms_ease-out] motion-reduce:animate-none sm:right-auto sm:bottom-5 sm:left-5 sm:w-[440px] sm:p-6"
+      className="border-[#1f2130] bg-[#12131b] rounded-[16px] shadow-raised fixed right-3 bottom-[calc(12px+env(safe-area-inset-bottom))] left-3 z-50 overflow-hidden border p-4 backdrop-blur-md motion-safe:animate-[cookie-banner-in_180ms_ease-out] motion-reduce:animate-none desk:right-auto desk:bottom-5 desk:left-5 desk:w-[440px] desk:rounded-panel desk:border-border-subtle desk:bg-surface/95 desk:p-6"
     >
       <BrandWatermark
         width={220}
         opacity={0.04}
-        className="-top-14 -right-14"
+        className="-top-14 -right-14 hidden desk:block"
       />
 
       <div className="relative z-10">
-        <div className="text-accent-text text-eyebrow flex items-center gap-2 font-mono font-semibold uppercase">
+        <div className="text-accent-text text-eyebrow hidden items-center gap-2 font-mono font-semibold uppercase desk:flex">
           <ShieldCheck size={14} strokeWidth={2} aria-hidden="true" />
           Privacidade
         </div>
@@ -82,30 +99,42 @@ export function CookieBanner({
           ref={titleRef}
           id="cookie-banner-title"
           tabIndex={-1}
-          className="font-display text-text mt-3 text-[24px] leading-[1.15] font-light tracking-[-0.03em] outline-none"
+          className="font-display text-text mt-3 hidden text-[24px] leading-[1.15] font-light tracking-[-0.03em] outline-none desk:block"
         >
           Sua privacidade, sua escolha
         </h2>
 
         {view === 'compact' ? (
           <div className="motion-safe:animate-[cookie-panel-in_150ms_ease-out] motion-reduce:animate-none">
-            <p className="text-text-2 text-small mt-3 text-pretty">
-              Usamos cookies de análise do Google Analytics para entender como a
-              Kelly Academy é usada. Eles só são ativados se você aceitar.{' '}
-              <a
-                href="/cookies"
-                className="focus-ring text-accent-text hover:text-accent-text-hover rounded-sm underline decoration-current/30 underline-offset-4 transition-colors"
-              >
-                Política de Cookies
-              </a>
-              .
-            </p>
+            {isMobile ? (
+              <p className="text-text-2 mt-3 text-[14px] leading-[1.4]">
+                Cookies de análise só com seu aceite.{' '}
+                <a
+                  href="/cookies"
+                  className="focus-ring text-accent-text rounded-sm underline decoration-current/30 underline-offset-4"
+                >
+                  Política
+                </a>
+              </p>
+            ) : (
+              <p className="text-text-2 text-small mt-3 text-pretty">
+                Usamos cookies de análise do Google Analytics para entender como a
+                Kelly Academy é usada. Eles só são ativados se você aceitar.{' '}
+                <a
+                  href="/cookies"
+                  className="focus-ring text-accent-text hover:text-accent-text-hover rounded-sm underline decoration-current/30 underline-offset-4 transition-colors"
+                >
+                  Política de Cookies
+                </a>
+                .
+              </p>
+            )}
 
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:items-center">
+            <div className="mt-4 grid grid-cols-3 gap-2 desk:mt-5 desk:flex desk:items-center">
               <Button
                 type="button"
                 variant="primary"
-                className="w-full px-4 sm:w-auto sm:min-w-28"
+                className="order-3 min-h-11 w-full px-2 text-[13px] desk:order-none desk:w-auto desk:min-w-28"
                 onClick={() => onDecision('granted')}
               >
                 Aceitar
@@ -113,7 +142,7 @@ export function CookieBanner({
               <Button
                 type="button"
                 variant="secondary"
-                className="w-full px-4 sm:w-auto sm:min-w-28"
+                className="order-1 min-h-11 w-full px-2 text-[13px] desk:order-none desk:w-auto desk:min-w-28"
                 onClick={() => onDecision('denied')}
               >
                 Recusar
@@ -121,9 +150,9 @@ export function CookieBanner({
               <button
                 type="button"
                 onClick={openCustomize}
-                className="focus-ring text-text-2 hover:text-text col-span-2 min-h-11 justify-self-center rounded-sm text-sm underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current/40 sm:ml-auto"
+                className="focus-ring text-text-2 hover:text-text order-2 min-h-11 w-full rounded-sm border border-[#2c2f42] px-2 text-[13px] text-[#b4b8c8] transition-colors hover:bg-[#1f2130] desk:order-none desk:ml-auto desk:inline-flex desk:w-auto"
               >
-                Personalizar
+                {isMobile ? 'Ajustar' : 'Personalizar'}
               </button>
             </div>
           </div>
