@@ -28,10 +28,6 @@ export type RedacaoStep = {
   supportingText?: string;
   notes?: PanelNote[];
   checklist?: ChecklistItem[];
-  x: number;
-  contentY: number;
-  panelLeft: number;
-  panelWidth: number;
 };
 
 export const redacaoParagraphs: RedacaoParagraph[] = [
@@ -103,10 +99,6 @@ export const redacaoSteps: RedacaoStep[] = [
         text: 'O verbo concorda com “salas”.',
       },
     ],
-    x: 0,
-    contentY: 0,
-    panelLeft: 600,
-    panelWidth: 600,
   },
   {
     label: 'Desenvolvimento 1',
@@ -124,10 +116,6 @@ export const redacaoSteps: RedacaoStep[] = [
         text: 'O conectivo retoma a ideia anterior e leva à conclusão do parágrafo.',
       },
     ],
-    x: 200,
-    contentY: -150,
-    panelLeft: 800,
-    panelWidth: 400,
   },
   {
     label: 'Desenvolvimento 2',
@@ -145,10 +133,6 @@ export const redacaoSteps: RedacaoStep[] = [
         text: 'O conectivo aparece, mas não retoma nada do que veio antes.',
       },
     ],
-    x: 480,
-    contentY: -290,
-    panelLeft: 0,
-    panelWidth: 400,
   },
   {
     label: 'Conclusão',
@@ -161,10 +145,6 @@ export const redacaoSteps: RedacaoStep[] = [
       { status: 'complete', label: 'Finalidade', text: '“para que todos tenham acesso à cultura”' },
       { status: 'missing', label: 'Detalhamento', text: 'nenhum elemento explicado' },
     ],
-    x: 680,
-    contentY: -330,
-    panelLeft: 0,
-    panelWidth: 600,
   },
 ];
 
