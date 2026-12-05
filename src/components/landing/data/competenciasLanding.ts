@@ -1,6 +1,7 @@
 export const competenciasLanding = [
   {
     codigo: 'C1',
+    nomeCurto: 'Domínio da escrita formal',
     nomeOficial: 'Domínio da modalidade escrita formal da língua portuguesa',
     olha: 'Concordância, regência, pontuação, ortografia e escolha de registro. Cada desvio aparece marcado no seu texto.',
     exemplo:
@@ -8,6 +9,7 @@ export const competenciasLanding = [
   },
   {
     codigo: 'C2',
+    nomeCurto: 'Tema, formato e repertório',
     nomeOficial:
       'Compreender a proposta e aplicar conceitos de várias áreas do conhecimento',
     olha: 'Se você abordou o tema completo (sem tangenciar) no formato dissertativo-argumentativo, e se o repertório é legitimado, pertinente e produtivo.',
@@ -16,6 +18,7 @@ export const competenciasLanding = [
   },
   {
     codigo: 'C3',
+    nomeCurto: 'Seleção e organização dos argumentos',
     nomeOficial:
       'Selecionar, relacionar, organizar e interpretar informações em defesa de um ponto de vista',
     olha: 'O projeto de texto: se a tese é clara e se cada argumento é desenvolvido com explicação, exemplo ou dado — e não só anunciado.',
@@ -24,6 +27,7 @@ export const competenciasLanding = [
   },
   {
     codigo: 'C4',
+    nomeCurto: 'Coesão',
     nomeOficial:
       'Mecanismos linguísticos necessários para a construção da argumentação',
     olha: 'Conectivos entre parágrafos e dentro deles, retomadas sem repetição e progressão entre as ideias.',
@@ -32,6 +36,7 @@ export const competenciasLanding = [
   },
   {
     codigo: 'C5',
+    nomeCurto: 'Proposta de intervenção',
     nomeOficial:
       'Proposta de intervenção para o problema, respeitando os direitos humanos',
     olha: 'Os cinco elementos da proposta: agente, ação, meio ou modo, finalidade e detalhamento.',
