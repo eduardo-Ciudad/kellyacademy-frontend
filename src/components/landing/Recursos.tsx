@@ -1,16 +1,12 @@
 import { useRef, type ReactNode } from 'react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 import { JuliaAvatar } from '@/components/landing/JuliaAvatar';
-import { RecursosMobile } from '@/components/landing/RecursosMobile';
 import { TEMAS_POSSIVEIS_PREVIEW } from '@/components/landing/data/temasEnem';
-import { useIsMobileLanding } from '@/components/landing/fx/useIsMobileLanding';
 
 const PAPER_LINE_WIDTHS = ['88%', '94%', '76%', '90%', '64%', '84%', '70%'];
 
 export function Recursos() {
-  const isMobile = useIsMobileLanding();
-
-  return isMobile ? <RecursosMobile /> : <RecursosDesktop />;
+  return <RecursosDesktop />;
 }
 
 function RecursosDesktop() {
