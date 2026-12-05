@@ -18,14 +18,14 @@ import {
 import { DUR, EASE_OUT } from '@/components/landing/fx/motion';
 import { NumberTicker } from '@/components/landing/fx/NumberTicker';
 import { Reveal } from '@/components/landing/fx/Reveal';
-import { useIsMobileLanding } from '@/components/landing/fx/useIsMobileLanding';
-import { RepertorioMobile } from '@/components/landing/RepertorioMobile';
 import { useRovingTabs } from '@/components/landing/useRovingTabs';
 import {
   FUNCAO_ARGUMENTATIVA_LABELS,
   TIPO_ENTIDADE_LABELS,
 } from '@/lib/repertorio';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { LineReveal } from '@/components/landing/fx/LineReveal';
+import { LANDING_PROOF_STATS } from '@/components/landing/data/landingProof';
 
 const ROTATION_DURATION = 7_000;
 
@@ -39,18 +39,8 @@ const TYPE_STYLES: Record<
   CULTURAL_WORK: { text: 'text-c5', background: 'bg-c5-bg' },
 };
 
-export function RepertorioSection({
-  onMobileSheetOpenChange,
-}: {
-  onMobileSheetOpenChange?: (open: boolean) => void;
-}) {
-  const isMobile = useIsMobileLanding();
-
-  return isMobile ? (
-    <RepertorioMobile onSheetOpenChange={onMobileSheetOpenChange} />
-  ) : (
-    <RepertorioDesktop />
-  );
+export function RepertorioSection() {
+  return <RepertorioDesktop />;
 }
 
 function RepertorioDesktop() {
@@ -58,17 +48,25 @@ function RepertorioDesktop() {
     <section id="repertorio" className="landing-section scroll-mt-20 px-6">
       <div className="mx-auto max-w-[1200px]">
         <header className="flex items-end justify-between gap-8">
-          <h2 className="text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance">
+          <LineReveal as="h2" className="text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance">
             Repertório que você sabe usar.{' '}
             <span className="text-text-3">Não só decorar.</span>
-          </h2>
+          </LineReveal>
           <p className="text-text-3 max-w-[360px] text-[17px] leading-[1.6] text-pretty">
             Pensadores, leis, dados e obras curados por eixo do ENEM — com a
             ideia central e o erro que derruba sua C2.
           </p>
         </header>
 
-        <div className="mt-16 grid grid-cols-4">
+        <div className="border-surface-2 mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 border-y py-4 text-center font-mono text-xs tracking-[0.04em]">
+          {LANDING_PROOF_STATS.map((stat) => (
+            <span key={stat.label} className="text-text-3">
+              <strong className="text-text">{stat.value}</strong> {stat.label}
+            </span>
+          ))}
+        </div>
+
+        <div data-repertorio-depth className="mt-16 grid grid-cols-4">
           {REPERTORIO_STATS.map((stat, index) => (
             <div
               key={stat.label}
@@ -176,6 +174,7 @@ function RepertorioExplorer() {
           </Link>
 
           <div
+            data-repertorio-depth
             role="tablist"
             aria-label="Repertórios em destaque"
             aria-orientation="vertical"
@@ -251,7 +250,7 @@ function RepertorioExplorer() {
           </div>
         </div>
 
-        <div className="desk:min-h-[620px] min-w-0">
+        <div data-repertorio-depth className="desk:min-h-[620px] min-w-0">
           <AnimatePresence mode="wait" initial={false}>
             <FichaPanel
               key={activeFicha.nome}
