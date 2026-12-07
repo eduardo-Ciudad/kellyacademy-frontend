@@ -8,6 +8,7 @@ import {
 const visibleLandingFiles = [
   'HeroMock.tsx',
   'Recursos.tsx',
+  'data/recursosDesktop.ts',
   'mobile/MobileRecursos.tsx',
   'RedacaoScroll.tsx',
   'Planos.tsx',
@@ -25,7 +26,9 @@ describe('conteúdo público da landing', () => {
 
   it('não exibe Julia sem acento nos textos da landing', () => {
     const visibleText = visibleLandingFiles
-      .map((file) => readFileSync(new URL(`./${file}`, import.meta.url), 'utf8'))
+      .map((file) =>
+        readFileSync(new URL(`./${file}`, import.meta.url), 'utf8'),
+      )
       .join('\n');
 
     expect(visibleText).not.toMatch(/[>"']Julia(?:[<,"'])/);
