@@ -58,7 +58,10 @@ export function ComoFunciona() {
       }}
     >
       <div className="mx-auto max-w-[1200px]">
-        <LineReveal as="h2" className="font-display text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance">
+        <LineReveal
+          as="h2"
+          className="font-display text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance"
+        >
           Um ciclo que aprende com você.{' '}
           <span className="text-text-3">Treine onde mais perde.</span>
         </LineReveal>
@@ -399,7 +402,7 @@ const practiceCards = [
   ],
   ['ENEM 2024', 'Desafios para a valorização da herança africana no Brasil'],
   [
-    'POSSÍVEIS TEMAS 2026',
+    'POSSÍVEIS TEMAS · PRÓXIMO ENEM',
     'Recortes com argumentos, leis e agentes de intervenção',
   ],
 ] as const;
