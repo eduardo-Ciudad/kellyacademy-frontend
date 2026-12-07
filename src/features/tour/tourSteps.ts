@@ -26,7 +26,7 @@ const principalSteps: TourStep[] = [
     title: 'Aqui ficam os temas',
     text: {
       desktop:
-        'Todos os temas oficiais do ENEM e os possíveis temas de 2026, com argumentos e repertório para cada um.',
+        'Todos os temas oficiais do ENEM e os possíveis temas do próximo ENEM, com argumentos e repertório para cada um.',
     },
     radius: 14,
   },
@@ -103,9 +103,9 @@ const novaRedacaoSteps: TourStep[] = [
     title: 'Escolha um tema pronto',
     text: {
       desktop:
-        'Aqui estão os temas oficiais do ENEM, os possíveis temas de 2026 e os temas que você já escreveu.',
+        'Aqui estão os temas oficiais do ENEM, os possíveis temas do próximo ENEM e os temas que você já escreveu.',
       mobile:
-        'Temas oficiais do ENEM, possíveis temas de 2026 e os temas que você já escreveu.',
+        'Temas oficiais do ENEM, possíveis temas do próximo ENEM e os temas que você já escreveu.',
     },
     radius: 20,
   },
