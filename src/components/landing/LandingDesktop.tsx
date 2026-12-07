@@ -19,19 +19,26 @@ export function LandingDesktop() {
   useLenis();
   useLandingDepth(landingRef);
   return (
-    <div ref={landingRef} className="bg-bg text-text min-h-screen overflow-x-clip font-sans">
+    <div
+      ref={landingRef}
+      className="bg-bg text-text min-h-screen overflow-x-clip font-sans"
+    >
       <LandingNav />
       <main className="desk:pb-0 pb-[calc(78px+env(safe-area-inset-bottom))]">
         <Hero />
-        <RedacaoScroll />
+        <div data-cover-under className="relative z-0">
+          <RedacaoScroll />
+        </div>
         <TemasMarquee />
-        <RepertorioSection />
-        <ComoFunciona />
-        <Recursos />
-        <Competencias />
-        <Planos />
-        <Faq />
-        <CtaFinal />
+        <div className="bg-bg relative z-[2]">
+          <RepertorioSection />
+          <ComoFunciona />
+          <Recursos />
+          <Competencias />
+          <Planos />
+          <Faq />
+          <CtaFinal />
+        </div>
       </main>
       <LandingFooter />
     </div>
