@@ -388,6 +388,11 @@ body {
     font-variant-numeric: tabular-nums;
   }
 
+  .redacao-step-button[aria-current='step'] .redacao-step-bar {
+    width: 28px;
+    background-color: var(--color-accent);
+  }
+
   .glass,
   .glass-strong {
     background-color: var(--glass-tint);
