@@ -1,26 +1,16 @@
 export type Competencia = 'C1' | 'C2' | 'C3' | 'C4' | 'C5';
-
-export type RedacaoSegment = {
-  text: string;
-  competencia?: Competencia;
-};
-
-export type RedacaoParagraph = {
-  segments: RedacaoSegment[];
-};
-
+export type RedacaoSegment = { text: string; competencia?: Competencia };
+export type RedacaoParagraph = { segments: RedacaoSegment[] };
 export type PanelNote = {
   competencia: Competencia;
   lead: string;
   text: string;
 };
-
 export type ChecklistItem = {
   status: 'warning' | 'missing' | 'complete';
   label: string;
   text: string;
 };
-
 export type RedacaoStep = {
   label: string;
   title: string;
@@ -60,21 +50,17 @@ export const redacaoParagraphs: RedacaoParagraph[] = [
   },
   {
     segments: [
+      { text: 'Além disso, existem outros motivos também.', competencia: 'C3' },
       {
-        text: 'Além disso, existem outros motivos também.',
-        competencia: 'C3',
+        text: ' A falta de salas no interior e nas periferias é um problema. ',
       },
-      { text: ' A falta de salas no interior e nas periferias é um problema. ' },
       { text: 'Assim, o problema persiste.', competencia: 'C4' },
     ],
   },
   {
     segments: [
       { text: 'Portanto, ' },
-      {
-        text: 'o governo deve fazer algo para mudar isso',
-        competencia: 'C5',
-      },
+      { text: 'o governo deve fazer algo para mudar isso', competencia: 'C5' },
       { text: ', para que todos tenham acesso à cultura.' },
     ],
   },
@@ -139,11 +125,31 @@ export const redacaoSteps: RedacaoStep[] = [
     title: 'A proposta precisa estar completa.',
     titleMuted: 'Agente, ação, meio e finalidade.',
     checklist: [
-      { status: 'warning', label: 'Agente', text: '“o governo” — vago: qual órgão?' },
-      { status: 'missing', label: 'Ação', text: '“fazer algo” não diz o que fazer' },
-      { status: 'missing', label: 'Meio ou modo', text: 'falta o “por meio de…”' },
-      { status: 'complete', label: 'Finalidade', text: '“para que todos tenham acesso à cultura”' },
-      { status: 'missing', label: 'Detalhamento', text: 'nenhum elemento explicado' },
+      {
+        status: 'warning',
+        label: 'Agente',
+        text: '“o governo” — vago: qual órgão?',
+      },
+      {
+        status: 'missing',
+        label: 'Ação',
+        text: '“fazer algo” não diz o que fazer',
+      },
+      {
+        status: 'missing',
+        label: 'Meio ou modo',
+        text: 'falta o “por meio de…”',
+      },
+      {
+        status: 'complete',
+        label: 'Finalidade',
+        text: '“para que todos tenham acesso à cultura”',
+      },
+      {
+        status: 'missing',
+        label: 'Detalhamento',
+        text: 'nenhum elemento explicado',
+      },
     ],
   },
 ];
@@ -152,9 +158,34 @@ export const competenciaStyles: Record<
   Competencia,
   { highlight: string; underline: string; badgeBg: string; badgeText: string }
 > = {
-  C1: { highlight: 'rgba(125,184,255,0.38)', underline: '#4a90e2', badgeBg: '#e3efff', badgeText: '#1f5fbf' },
-  C2: { highlight: 'rgba(185,162,251,0.30)', underline: '#8b6fe0', badgeBg: '#ece6ff', badgeText: '#6a4fd1' },
-  C3: { highlight: 'rgba(79,209,181,0.30)', underline: '#2fae92', badgeBg: '#ddf5ef', badgeText: '#1d8a72' },
-  C4: { highlight: 'rgba(245,185,74,0.30)', underline: '#d99a22', badgeBg: '#fbefd6', badgeText: '#a8700f' },
-  C5: { highlight: 'rgba(245,141,176,0.30)', underline: '#d9628b', badgeBg: '#fde5ee', badgeText: '#b8436b' },
+  C1: {
+    highlight: 'rgba(125,184,255,0.38)',
+    underline: '#4a90e2',
+    badgeBg: '#e3efff',
+    badgeText: '#1f5fbf',
+  },
+  C2: {
+    highlight: 'rgba(185,162,251,0.30)',
+    underline: '#8b6fe0',
+    badgeBg: '#ece6ff',
+    badgeText: '#6a4fd1',
+  },
+  C3: {
+    highlight: 'rgba(79,209,181,0.30)',
+    underline: '#2fae92',
+    badgeBg: '#ddf5ef',
+    badgeText: '#1d8a72',
+  },
+  C4: {
+    highlight: 'rgba(245,185,74,0.30)',
+    underline: '#d99a22',
+    badgeBg: '#fbefd6',
+    badgeText: '#a8700f',
+  },
+  C5: {
+    highlight: 'rgba(245,141,176,0.30)',
+    underline: '#d9628b',
+    badgeBg: '#fde5ee',
+    badgeText: '#b8436b',
+  },
 };
