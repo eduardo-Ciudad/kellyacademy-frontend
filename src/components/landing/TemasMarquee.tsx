@@ -1,52 +1,57 @@
 import { temasEnem } from '@/components/landing/data/temasEnem';
 import { Marquee } from '@/components/landing/fx/Marquee';
 import { Reveal } from '@/components/landing/fx/Reveal';
+import { useIsMobileLanding } from '@/components/landing/fx/useIsMobileLanding';
+import { useReducedMotion } from 'motion/react';
 
 export function TemasMarquee() {
   const firstRow = temasEnem.slice(0, 4);
   const secondRow = temasEnem.slice(4);
-
-  return (
-    <section aria-label="Temas" className="landing-section relative overflow-hidden">
+  const isMobile = useIsMobileLanding();
+  const reduceMotion = useReducedMotion();
+  const content = (
+    <>
+      <p className="text-text-3 text-eyebrow desk:px-6 desk:text-center mx-auto mb-[22px] max-w-[760px] px-4 text-left font-mono uppercase">
+        TREINE COM TEMAS REAIS DO ENEM
+      </p>
+      <div className="no-scrollbar desk:hidden flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4">
+        {temasEnem.map((tema) => (
+          <ThemeCard key={tema.ano} {...tema} />
+        ))}
+      </div>
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40"
+        className="desk:flex hidden flex-col gap-3"
         style={{
-          background:
-            'linear-gradient(to bottom, var(--color-paper-bg), var(--color-bg))',
+          maskImage:
+            'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
+          WebkitMaskImage:
+            'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
         }}
-      />
-      <div className="relative z-[1]">
-        <Reveal>
-        <p className="text-text-3 text-eyebrow desk:px-6 desk:text-center mx-auto mb-[22px] max-w-[760px] px-4 text-left font-mono uppercase">
-          TREINE COM TEMAS REAIS DO ENEM
-        </p>
-        <div className="no-scrollbar desk:hidden flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4">
-          {temasEnem.map((tema) => (
-            <ThemeCard key={tema.ano} {...tema} />
-          ))}
-        </div>
-        <div
-          className="desk:flex hidden flex-col gap-3"
-          style={{
-            maskImage:
-              'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
-            WebkitMaskImage:
-              'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
-          }}
-        >
+      >
+        <div data-cover-marquee-line>
           <Marquee speed={60}>
             {firstRow.map((tema) => (
               <ThemePill key={tema.ano} {...tema} />
             ))}
           </Marquee>
-          <Marquee speed={70} reverse>
-            {secondRow.map((tema) => (
-              <ThemePill key={tema.ano} {...tema} />
-            ))}
-          </Marquee>
         </div>
-        </Reveal>
+        <Marquee speed={70} reverse>
+          {secondRow.map((tema) => (
+            <ThemePill key={tema.ano} {...tema} />
+          ))}
+        </Marquee>
+      </div>
+    </>
+  );
+
+  return (
+    <section
+      aria-label="Temas"
+      data-cover-section
+      className="landing-section border-border-subtle bg-bg motion-safe:desk:-mt-[100vh] motion-safe:desk:flex motion-safe:desk:min-h-screen motion-safe:desk:flex-col motion-safe:desk:justify-center relative z-[1] overflow-hidden rounded-t-none border-t"
+    >
+      <div data-cover-content className="relative z-[1] w-full">
+        {isMobile || reduceMotion ? <Reveal>{content}</Reveal> : content}
       </div>
     </section>
   );
