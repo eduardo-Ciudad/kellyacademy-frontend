@@ -1,243 +1,445 @@
-import { useRef, type ReactNode } from 'react';
-import { motion, useInView, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from 'motion/react';
 import { JuliaAvatar } from '@/components/landing/JuliaAvatar';
+import { useRovingTabs } from '@/components/landing/useRovingTabs';
+import {
+  RECURSOS_DESKTOP,
+  type RecursoDesktop,
+} from '@/components/landing/data/recursosDesktop';
 import { TEMAS_POSSIVEIS_PREVIEW } from '@/components/landing/data/temasEnem';
+import { LandingCtaLink } from '@/components/landing/shared/LandingCtaLink';
+import { getLenis } from '@/hooks/lenisInstance';
+import {
+  stepFromProgress,
+  stepScrollTarget,
+} from '@/components/landing/fx/redacaoMotion';
+import { scrollToLandingAnchor } from '@/components/landing/scrollToLandingAnchor';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const PAPER_LINE_WIDTHS = ['88%', '94%', '76%', '90%', '64%', '84%', '70%'];
+const STAGE_ID = 'recursos-panel';
 
 export function Recursos() {
   return <RecursosDesktop />;
 }
 
 function RecursosDesktop() {
-  return (
-    <section id="recursos" className="landing-section scroll-mt-20 px-6">
-      <div className="mx-auto max-w-[1200px]">
-        <header className="flex items-end justify-between gap-8">
-          <h2 className="text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance">
-            Tudo o que a redação pede.{' '}
-            <span className="text-text-3">Sem trocar de aplicativo.</span>
-          </h2>
-          <p className="text-text-3 max-w-[340px] text-[17px] leading-[1.6] text-pretty">
-            Da folha escrita à mão até o tema que pode cair em 2026.
-          </p>
-        </header>
+  const sectionRef = useRef<HTMLElement>(null);
+  const activeRef = useRef(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = useReducedMotion() === true;
+  const { tabRefs, onKeyDown } = useRovingTabs({
+    count: RECURSOS_DESKTOP.length,
+    onSelect: selectResource,
+  });
 
-        <div className="border-surface-2 mt-[72px] grid grid-cols-2 border-y">
-          <ResourceItem
-            title="Foto da redação"
-            description="Escreveu à mão? Tire uma foto e a Kelly transcreve. Você revisa antes de corrigir."
-          >
-            <ScannerScene />
-          </ResourceItem>
-          <ResourceItem
-            title="Possíveis temas 2026"
-            description="Uma lista pesquisada de temas prováveis, com mini-análise e sugestão de argumentos."
-            right
-          >
-            <ThemesScene />
-          </ResourceItem>
-          <ResourceItem
-            title="Júlia, sua assistente"
-            description="Explica, em linguagem simples, por que uma competência perdeu pontos."
-            bottom
-          >
-            <JuliaScene />
-          </ResourceItem>
-          <ResourceItem
-            title="Evolução visível"
-            description="Sua nota e cada competência ao longo das redações."
-            right
-            bottom
-          >
-            <EvolutionScene />
-          </ResourceItem>
+  function selectResource(index: number) {
+    activeRef.current = index;
+    setActiveIndex(index);
+    const trigger = ScrollTrigger.getById('recursos-desktop');
+    if (!trigger) return;
+    const target = stepScrollTarget(
+      trigger.start,
+      trigger.end,
+      index,
+      RECURSOS_DESKTOP.length,
+    );
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(target, { duration: 0.8 });
+    else window.scrollTo({ top: target, behavior: 'smooth' });
+  }
+
+  useGSAP(
+    () => {
+      if (reducedMotion || !sectionRef.current) return;
+      const media = gsap.matchMedia();
+      media.add(
+        '(min-width: 960px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          const fills = gsap.utils.toArray<HTMLElement>(
+            '[data-resource-progress]',
+          );
+          gsap.set(fills, { scaleX: 0, transformOrigin: 'left center' });
+          ScrollTrigger.create({
+            id: 'recursos-desktop',
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: '+=300%',
+            pin: true,
+            scrub: true,
+            onUpdate: (self) => {
+              const index = stepFromProgress(
+                self.progress,
+                RECURSOS_DESKTOP.length,
+              );
+              const local = Math.min(
+                1,
+                Math.max(0, self.progress * RECURSOS_DESKTOP.length - index),
+              );
+              gsap.set(fills, { scaleX: 0 });
+              gsap.set(fills[index], { scaleX: local });
+              if (index !== activeRef.current) {
+                activeRef.current = index;
+                setActiveIndex(index);
+              }
+            },
+          });
+        },
+      );
+      return () => media.revert();
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] },
+  );
+
+  if (reducedMotion) {
+    return (
+      <section
+        id="recursos"
+        ref={sectionRef}
+        className="bg-bg scroll-mt-20 px-6 py-24"
+      >
+        <div className="mx-auto max-w-[1200px]">
+          <ResourceHeader />
+          <div className="mt-16 flex flex-col gap-12">
+            {RECURSOS_DESKTOP.map((resource) => (
+              <article
+                key={resource.id}
+                className="desk:grid-cols-[460px_1fr] desk:items-center grid gap-8"
+              >
+                <ResourceCopy resource={resource} />
+                <div className="h-[360px] overflow-hidden rounded-[28px] bg-[#12131b]">
+                  <ResourceScene resource={resource} animate={false} />
+                </div>
+              </article>
+            ))}
+          </div>
+          <ResourceCta />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      id="recursos"
+      ref={sectionRef}
+      className="landing-section bg-bg desk:h-screen desk:py-0 scroll-mt-20 px-6"
+    >
+      <div className="desk:pt-[72px] mx-auto flex h-screen max-w-[1200px] items-start gap-20">
+        <div className="w-[460px] shrink-0">
+          <ResourceHeader />
+          <div role="tablist" aria-label="Recursos" className="mt-9">
+            {RECURSOS_DESKTOP.map((resource, index) => {
+              const active = activeIndex === index;
+              return (
+                <div
+                  key={resource.id}
+                  className="relative border-t border-[#1f2130]"
+                >
+                  <span
+                    aria-hidden="true"
+                    data-resource-progress
+                    className="absolute top-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-[#7f9bff]"
+                  />
+                  <button
+                    ref={(element) => {
+                      tabRefs.current[index] = element;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-controls={STAGE_ID}
+                    id={`recurso-tab-${resource.id}`}
+                    onClick={() => selectResource(index)}
+                    onKeyDown={(event) => onKeyDown(event, index)}
+                    className={`flex min-h-16 w-full items-center gap-4 text-left ${active ? 'text-text' : 'text-text-3'}`}
+                  >
+                    <span className="text-text-3 w-8 font-mono text-xs">
+                      {resource.number}
+                    </span>
+                    <span className="font-display text-2xl font-normal tracking-[-0.02em]">
+                      {resource.title}
+                    </span>
+                    {resource.pro && (
+                      <span className="ml-auto font-mono text-[11px] tracking-[0.12em] text-[#a9b8ff]">
+                        PRO
+                      </span>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <div className="min-h-[155px]">
+            <ResourceCopy resource={RECURSOS_DESKTOP[activeIndex]} />
+          </div>
+          <ResourceCta />
+        </div>
+        <div
+          id={STAGE_ID}
+          role="tabpanel"
+          aria-labelledby={`recurso-tab-${RECURSOS_DESKTOP[activeIndex].id}`}
+          className="relative h-[620px] min-w-0 flex-1 overflow-hidden rounded-[28px] bg-[#12131b]"
+        >
+          {RECURSOS_DESKTOP.map((resource, index) => {
+            const active = index === activeIndex;
+            return (
+              <div
+                key={`${resource.id}-${active ? activeIndex : 'idle'}`}
+                data-resource-scene
+                data-testid="resource-scene"
+                aria-hidden={!active}
+                className={`absolute inset-0 transition-[opacity,transform] duration-[600ms] ease-[cubic-bezier(.22,1,.36,1)] ${active ? 'pointer-events-auto translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-10 scale-[.97] opacity-0'}`}
+              >
+                <ResourceScene resource={resource} animate={active} />
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-function ResourceItem({
-  title,
-  description,
-  right = false,
-  bottom = false,
-  children,
-}: {
-  title: string;
-  description: string;
-  right?: boolean;
-  bottom?: boolean;
-  children: ReactNode;
-}) {
+function ResourceHeader() {
   return (
-    <article
-      className={`${right ? 'border-surface-2 border-l pr-0 pl-12' : 'pr-12'} ${bottom ? 'border-surface-2 border-t pt-12 pb-14' : 'pt-12 pb-14'} flex min-w-0 flex-col gap-7`}
-    >
-      {children}
-      <div>
-        <h3 className="text-text text-xl font-semibold">{title}</h3>
-        <p className="text-text-3 mt-2 text-[15px] leading-[1.6]">
-          {description}
-        </p>
-      </div>
-    </article>
+    <header>
+      <p className="text-text-3 font-mono text-xs tracking-[0.14em]">
+        RECURSOS
+      </p>
+      <h2 className="font-display text-text mt-4 text-[40px] leading-[1.06] font-light tracking-[-0.035em]">
+        Tudo o que a redação pede.{' '}
+        <span className="text-text-3">Sem trocar de aplicativo.</span>
+      </h2>
+      <p className="text-text-3 mt-4 max-w-[400px] text-[17px] leading-[1.6]">
+        Da folha escrita à mão até os temas que podem cair no próximo ENEM.
+      </p>
+    </header>
   );
 }
 
-function Scene({ children }: { children: ReactNode }) {
+function ResourceCopy({ resource }: { resource: RecursoDesktop }) {
   return (
-    <div
-      aria-hidden="true"
-      className="bg-photo-drop relative flex h-[220px] overflow-hidden rounded-[14px] border border-[#2a2b2c]"
-    >
-      {children}
+    <div className="pb-7 pl-10">
+      <p className="text-text-3 max-w-[380px] text-base leading-[1.6]">
+        {resource.description}
+      </p>
+      {resource.href === '/criar-conta' ? (
+        <Link
+          to={resource.href}
+          className="text-accent-text mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold"
+        >
+          {resource.linkLabel}
+        </Link>
+      ) : (
+        <a
+          href={resource.href}
+          onClick={(event) =>
+            scrollToLandingAnchor(event, resource.href as `#${string}`)
+          }
+          className="text-accent-text mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold"
+        >
+          {resource.linkLabel}
+        </a>
+      )}
     </div>
   );
 }
 
-function ScannerScene() {
-  const reduceMotion = useReducedMotion();
-
+function ResourceCta() {
   return (
-    <Scene>
-      <div className="bg-photo-view absolute inset-0 flex items-center justify-center">
-        <div className="flex h-44 w-[62%] -rotate-3 flex-col gap-[11px] rounded-sm bg-[#f3f1ea] px-5 py-[18px]">
-          {PAPER_LINE_WIDTHS.map((width, index) => (
-            <span
-              key={`${width}-${index}`}
-              className="h-0.5 bg-[#9aa0aa]"
-              style={{ width }}
-            />
-          ))}
-        </div>
-        <motion.span
-          className="bg-accent absolute right-[14%] left-[14%] h-0.5"
-          initial={false}
-          animate={reduceMotion ? { y: 0 } : { y: [-58, 58, -58] }}
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : { duration: 3.6, ease: 'easeInOut', repeat: Infinity }
-          }
-        />
-        <span className="border-accent-text absolute top-4 left-4 size-[22px] rounded-tl-sm border-t-2 border-l-2" />
-        <span className="border-accent-text absolute right-4 bottom-4 size-[22px] rounded-br-sm border-r-2 border-b-2" />
-      </div>
-    </Scene>
+    <div className="mt-7 flex items-center gap-6 border-t border-[#1f2130] pt-6">
+      <LandingCtaLink
+        posicao="recursos"
+        layout="desktop"
+        className="bg-accent hover:bg-accent-hover rounded-pill inline-flex min-h-[52px] items-center px-6 text-[15px] font-semibold text-white transition-colors motion-reduce:transition-none"
+      >
+        Corrigir minha redação grátis →
+      </LandingCtaLink>
+      <a
+        href="#planos"
+        onClick={(event) => scrollToLandingAnchor(event, '#planos')}
+        className="text-text-3 text-sm underline-offset-4 hover:underline"
+      >
+        Comparar planos
+      </a>
+    </div>
   );
 }
 
-function ThemesScene() {
+function ResourceScene({
+  resource,
+  animate,
+}: {
+  resource: RecursoDesktop;
+  animate: boolean;
+}) {
+  if (resource.id === 'foto') return <ScannerScene animate={animate} />;
+  if (resource.id === 'temas') return <ThemesScene animate={animate} />;
+  if (resource.id === 'julia') return <JuliaScene animate={animate} />;
+  return <EvolutionScene animate={animate} />;
+}
+
+function ScannerScene({ animate }: { animate: boolean }) {
   return (
-    <Scene>
-      <div className="flex w-full flex-col gap-3 px-6 py-[22px]">
-        <p className="text-possivel font-mono text-[11px] tracking-[0.14em]">
-          POSSÍVEIS TEMAS 2026
-        </p>
-        {TEMAS_POSSIVEIS_PREVIEW.map((tema, index) => (
-          <div
-            key={`${tema.nome}-${index}`}
-            className={`${index === 0 ? 'bg-[#2a2b2d]' : 'border-surface-2 border'} ${index === 2 ? 'opacity-60' : ''} flex min-h-11 items-center justify-between gap-3 rounded-[10px] px-3.5 py-2.5`}
-          >
-            <span
-              className={`${index === 0 ? 'text-text font-semibold' : 'text-text-2'} truncate text-[15px]`}
-            >
-              {tema.nome}
-            </span>
-            <span
-              className={`${index === 0 ? 'text-accent-text' : 'text-text-3'} shrink-0 text-[13px]`}
-            >
+    <div className="bg-photo-view relative flex h-full w-full items-center justify-center">
+      <div className="relative flex h-[400px] w-[320px] -rotate-4 flex-col gap-[13px] bg-[#f3f1ea] px-7 py-8">
+        {PAPER_LINE_WIDTHS.concat(['82%', '68%']).map((width, index) => (
+          <span
+            key={`${width}-${index}`}
+            className="h-0.5 bg-[#9aa0aa]"
+            style={{ width }}
+          />
+        ))}
+        <span className="mt-auto font-mono text-[11px] text-[#555b69]">
+          Texto pronto para revisar ✓
+        </span>
+      </div>
+      {animate && (
+        <span className="bg-accent absolute right-[12%] left-[12%] h-0.5 motion-safe:animate-[scan-line_3.6s_ease-in-out_infinite]" />
+      )}
+      <span className="border-accent-text absolute top-16 left-16 size-10 border-t-2 border-l-2" />
+      <span className="border-accent-text absolute right-16 bottom-16 size-10 border-r-2 border-b-2" />
+    </div>
+  );
+}
+
+function ThemesScene({ animate }: { animate: boolean }) {
+  return (
+    <div className="flex h-full w-full flex-col justify-center gap-5 px-16">
+      <p className="text-possivel font-mono text-xs tracking-[0.14em]">
+        POSSÍVEIS TEMAS · PRÓXIMO ENEM
+      </p>
+      {TEMAS_POSSIVEIS_PREVIEW.map((tema, index) => (
+        <div
+          key={tema.nome}
+          style={{ animationDelay: `${index * 120}ms` }}
+          className={`${animate ? 'motion-safe:animate-[mobile-section-fade_600ms_ease-out_both]' : ''} ${index === 0 ? 'text-text bg-[#1a1f3d]' : 'text-text-2 border border-[#2a2b3a]'} flex min-h-16 items-center justify-between gap-4 rounded-xl px-5 py-4`}
+        >
+          <span className="text-base">{tema.nome}</span>
+          {tema.eixo !== '+ Adicionar' && (
+            <span className="text-text-3 shrink-0 font-mono text-xs">
               {tema.eixo}
             </span>
-          </div>
-        ))}
-      </div>
-    </Scene>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
-function JuliaScene() {
+function JuliaScene({ animate }: { animate: boolean }) {
+  const [responseVisible, setResponseVisible] = useState(!animate);
+
+  useEffect(() => {
+    if (!animate) {
+      setResponseVisible(true);
+      return;
+    }
+    setResponseVisible(false);
+    const timeout = window.setTimeout(() => setResponseVisible(true), 1200);
+    return () => window.clearTimeout(timeout);
+  }, [animate]);
+
   return (
-    <Scene>
-      <div className="flex w-full flex-col justify-center gap-3 px-6 py-[22px]">
-        <div className="bg-accent max-w-[78%] self-end rounded-[14px_14px_4px_14px] px-3.5 py-2.5 text-sm leading-[1.45] text-white">
-          Por que minha C3 caiu?
+    <div className="flex h-full w-full flex-col justify-center gap-5 px-16">
+      <div className="bg-accent max-w-[55%] self-end rounded-[18px_18px_5px_18px] px-5 py-4 text-base text-white">
+        Por que minha C3 caiu?
+      </div>
+      {animate && !responseVisible && (
+        <div
+          data-testid="julia-typing"
+          className="text-text-3 ml-12 animate-pulse text-xl tracking-[0.25em]"
+        >
+          •••
         </div>
-        <div className="flex max-w-[88%] items-end gap-2.5">
-          <JuliaAvatar size={30} />
-          <div className="text-text-body rounded-[14px_14px_14px_4px] bg-[#2a2b2d] px-3.5 py-2.5 text-sm leading-[1.45]">
+      )}
+      {responseVisible && (
+        <div
+          data-testid="julia-response"
+          className="flex max-w-[85%] items-start gap-4"
+        >
+          <JuliaAvatar size={42} />
+          <div className="text-text-body rounded-[18px_18px_18px_5px] bg-[#2a2b3d] px-5 py-4 text-base leading-[1.5]">
             Seu 2º argumento foi anunciado, mas não explicado: faltou causa,
             exemplo ou dado.
           </div>
         </div>
-      </div>
-    </Scene>
+      )}
+    </div>
   );
 }
 
-function EvolutionScene() {
-  const chartRef = useRef<SVGSVGElement>(null);
-  const inView = useInView(chartRef, { once: true, amount: 0.5 });
-  const reduceMotion = useReducedMotion();
-  const visible = reduceMotion || inView;
-
+function EvolutionScene({ animate }: { animate: boolean }) {
+  const [drawn, setDrawn] = useState(!animate);
+  useEffect(() => {
+    if (!animate) return;
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, [animate]);
+  const competencies = [
+    { label: 'C1', value: 84, color: '#7db8ff' },
+    { label: 'C2', value: 76, color: '#b9a2fb' },
+    { label: 'C3', value: 58, color: '#4fd1b5' },
+    { label: 'C4', value: 70, color: '#f5b94a' },
+    { label: 'C5', value: 52, color: '#f58db0' },
+  ];
   return (
-    <Scene>
-      <div className="flex w-full flex-col gap-2.5 px-6 py-[22px]">
-        <div className="flex items-baseline justify-between gap-4">
-          <span className="text-text text-[32px] font-semibold tracking-[-0.03em]">
-            880
-          </span>
-          <span className="text-success text-[13px]">
-            +320 desde a 1ª redação
-          </span>
-        </div>
-        <svg
-          ref={chartRef}
-          viewBox="0 0 300 120"
-          preserveAspectRatio="none"
-          className="min-h-0 w-full flex-1"
-        >
-          {[110, 60, 10].map((y) => (
-            <line
-              key={y}
-              x1="0"
-              y1={y}
-              x2="300"
-              y2={y}
-              stroke="var(--color-surface-2)"
-              strokeWidth="1"
-            />
-          ))}
-          <motion.polyline
-            points="6,104 62,86 118,92 174,58 230,40 294,14"
-            fill="none"
-            stroke="var(--color-accent)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            strokeDasharray="400"
-            initial={reduceMotion ? false : { strokeDashoffset: 400 }}
-            animate={{ strokeDashoffset: visible ? 0 : 400 }}
-            transition={{ duration: reduceMotion ? 0 : 1.1, ease: 'easeOut' }}
-          />
-          <motion.circle
-            cx="294"
-            cy="14"
-            r="4.5"
-            fill="var(--color-accent-text)"
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: visible ? 1 : 0 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.2,
-              delay: reduceMotion ? 0 : 1,
-            }}
-          />
-        </svg>
+    <div className="flex h-full w-full flex-col justify-center gap-8 px-16">
+      <div className="flex items-baseline gap-5">
+        <span className="font-display text-text text-[72px] leading-none font-light">
+          880
+        </span>
+        <span className="text-success text-sm">+320 desde a 1ª redação</span>
       </div>
-    </Scene>
+      <svg
+        viewBox="0 0 500 150"
+        className="h-36 w-full"
+        preserveAspectRatio="none"
+      >
+        <line
+          x1="0"
+          y1="125"
+          x2="500"
+          y2="125"
+          stroke="var(--color-surface-2)"
+        />
+        <polyline
+          points="8,122 100,100 190,108 280,70 380,45 492,12"
+          fill="none"
+          stroke="var(--color-accent)"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="620"
+          strokeDashoffset={drawn ? 0 : 620}
+          style={{ transition: 'stroke-dashoffset 1.1s ease-out' }}
+        />
+      </svg>
+      <div className="grid grid-cols-5 gap-4">
+        {competencies.map((competency, index) => (
+          <div key={competency.label} className="flex flex-col gap-2">
+            <span className="text-text-3 font-mono text-xs">
+              {competency.label}
+            </span>
+            <div className="h-1.5 overflow-hidden rounded-full bg-[#1f2130]">
+              <span
+                className="block h-full origin-left rounded-full"
+                style={{
+                  backgroundColor: competency.color,
+                  transform: `scaleX(${animate ? competency.value / 100 : 0})`,
+                  transition: `transform 700ms ease ${index * 120}ms`,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
