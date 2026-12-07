@@ -12,6 +12,42 @@ export const PLAN_CARD_ENTRY_Y = 80;
 export const PLAN_CARD_STAGGER = 0.1;
 export const CTA_WATERMARK_SHIFT = -60;
 
+export const COVER_RADIUS = 32;
+export const COVER_SCALE = 0.96;
+export const COVER_DIM = 0.35;
+export const COVER_LIFT = -80;
+export const COVER_MARQUEE_X = -120;
+export const COVER_UNDER_RADIUS = 24;
+export const COVER_CONTENT_START = 0.3;
+export const COVER_CONTENT_END = 0.7;
+export const COVER_CONTENT_OFFSET = 24;
+
+function clampProgress(progress: number) {
+  return Math.min(1, Math.max(0, progress));
+}
+
+export function coverTransition(progress: number) {
+  const clamped = clampProgress(progress);
+  return {
+    radius: COVER_RADIUS * (1 - clamped),
+    scale: 1 - (1 - COVER_SCALE) * clamped,
+    dim: clamped > 0 ? COVER_DIM * clamped : 0,
+    lift: clamped > 0 ? COVER_LIFT * clamped : 0,
+    marqueeX: clamped > 0 ? COVER_MARQUEE_X * clamped : 0,
+  };
+}
+
+export function coverContentTransition(progress: number) {
+  const clamped = clampProgress(progress);
+  const normalized = clampProgress(
+    (clamped - COVER_CONTENT_START) / (COVER_CONTENT_END - COVER_CONTENT_START),
+  );
+  return {
+    opacity: normalized,
+    y: COVER_CONTENT_OFFSET * (1 - normalized),
+  };
+}
+
 export type LandingViewport = 'desktop' | 'mobile';
 
 export function getLandingViewport(width: number): LandingViewport {
