@@ -7,6 +7,7 @@ export type LandingCtaPosition =
   | 'sticky_mobile'
   | 'planos_gratis'
   | 'planos_pro'
+  | 'recursos'
   | 'cta_final';
 
 export const LANDING_CTA_PATH = '/criar-conta';
@@ -17,6 +18,7 @@ export const LANDING_CTA_POSITIONS: readonly LandingCtaPosition[] = [
   'sticky_mobile',
   'planos_gratis',
   'planos_pro',
+  'recursos',
   'cta_final',
 ];
 
@@ -39,7 +41,8 @@ export function trackLandingCtaClick(
   const gtag =
     options.gtag ?? (typeof window !== 'undefined' ? window.gtag : undefined);
 
-  if (consent?.analytics !== 'granted' || typeof gtag !== 'function') return false;
+  if (consent?.analytics !== 'granted' || typeof gtag !== 'function')
+    return false;
 
   gtag('event', 'cta_click', { posicao: position, layout: options.layout });
   return true;
