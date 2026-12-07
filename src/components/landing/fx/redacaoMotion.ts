@@ -1,6 +1,8 @@
 import { redacaoSteps } from '../data/redacaoScroll';
 
-export const REDACAO_DESKTOP_PIN_END = '+=260%';
+export const REDACAO_CONTENT_SPAN = 260;
+export const REDACAO_COVER_SPAN = 100;
+export const REDACAO_DESKTOP_PIN_END = '+=360%';
 export const REDACAO_DESKTOP_SCRUB = true;
 
 export const DESKTOP_PAPER_ENTRY = {
@@ -44,6 +46,28 @@ export function stepFromProgress(progress: number, total: number) {
   if (total <= 0) return 0;
   const clamped = Math.min(1, Math.max(0, progress));
   return Math.min(total - 1, Math.floor(clamped * total));
+}
+
+export function contentProgress(progress: number) {
+  return Math.min(
+    1,
+    Math.max(
+      0,
+      (progress * (REDACAO_CONTENT_SPAN + REDACAO_COVER_SPAN)) /
+        REDACAO_CONTENT_SPAN,
+    ),
+  );
+}
+
+export function conclusionPhase(progress: number) {
+  const clamped = Math.min(1, Math.max(0, progress));
+  const iconsProgress = Math.min(1, clamped / 0.35);
+  const scoreProgress = Math.min(1, Math.max(0, (clamped - 0.35) / 0.45));
+  return {
+    iconsProgress,
+    scoreProgress,
+    ctaVisible: scoreProgress === 1,
+  };
 }
 
 export function shouldCreateRedacaoTimeline(prefersReducedMotion: boolean) {
