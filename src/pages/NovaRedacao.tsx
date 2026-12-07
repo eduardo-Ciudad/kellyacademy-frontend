@@ -174,7 +174,7 @@ function Inicio() {
           tour="nova-redacao-lista"
           icon={<BookOpen size={25} />}
           title="Escolher um tema da lista"
-          text="Temas oficiais do ENEM, possíveis temas de 2026 e os temas que você já criou."
+          text="Temas oficiais do ENEM, possíveis temas do próximo ENEM e os temas que você já criou."
           cta="Ver temas →"
         >
           <Badge kind="enem">ENEM oficial</Badge>
@@ -435,9 +435,7 @@ function MeuTema() {
           <span
             id="tema-redacao-ajuda"
             className={
-              resolucao.tipo === 'longo'
-                ? 'text-[#f3727f]'
-                : 'text-[#f5b94a]'
+              resolucao.tipo === 'longo' ? 'text-[#f3727f]' : 'text-[#f5b94a]'
             }
           >
             {resolucao.tipo === 'curto'
