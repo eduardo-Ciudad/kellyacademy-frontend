@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Check } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   EIXOS,
@@ -11,26 +11,41 @@ import { LANDING_PROOF_STATS } from '@/components/landing/data/landingProof';
 import { useOverlayLock } from '@/components/landing/hooks/overlayStore';
 import { MobileReveal } from './MobileReveal';
 
+const SWIPE_THRESHOLD = 45;
+
 function Ficha({ ficha }: { ficha: FichaRepertorio }) {
+  const complementary = [
+    ['Como usar', ficha.comoUsar],
+    ['Exemplo de aplicação', ficha.exemplo],
+    ['O que evitar', ficha.evite],
+    ['Lembre na prova', ficha.lembre],
+  ].filter((item): item is [string, string] => Boolean(item[1]));
+
   return (
-    <article className="-rotate-[1.5deg] rounded-[10px] bg-[#fbfaf6] p-6 px-[22px] text-[#1c1e21] shadow-[0_16px_35px_rgb(0_0_0_/_0.22)]">
-      <div className="flex items-center gap-2 text-[13px]">
-        <span className="font-semibold text-[#1f5fbf]">{ficha.typeLabel}</span>
-        <span className="text-[#5b5f66]">{ficha.eixo}</span>
+    <article className="mobile-repertorio-front">
+      <div className="mobile-repertorio-ficha-head">
+        <span className="mobile-repertorio-type">{ficha.typeLabel}</span>
+        <span className="mobile-repertorio-axis">{ficha.eixo}</span>
       </div>
-      <h3 className="font-display mt-5 text-[28px] leading-none font-normal tracking-[-0.03em]">
-        {ficha.nome}
-      </h3>
+      <h3 className="mobile-repertorio-ficha-title">{ficha.nome}</h3>
       {ficha.subtitulo ? (
-        <p className="mt-2 text-[15px] text-[#5b5f66]">{ficha.subtitulo}</p>
+        <p className="mobile-repertorio-subtitle">{ficha.subtitulo}</p>
       ) : null}
-      <p className="mt-5 max-h-[72px] overflow-hidden text-[15px] leading-[1.6]">
-        {ficha.ideiaCentral}
-      </p>
-      {ficha.lembre ? (
-        <div className="mt-5 border-t border-[#e6e4dc] pt-4 text-[15px] leading-[1.55]">
-          <strong>Lembre na prova:</strong> {ficha.lembre}
-        </div>
+      <div className="mobile-repertorio-idea">
+        <span className="mobile-repertorio-meta">Ideia central</span>
+        <p>{ficha.ideiaCentral}</p>
+      </div>
+      {complementary.length > 0 ? (
+        <details className="mobile-repertorio-details">
+          <summary>Ver orientações de uso</summary>
+          <div className="mobile-repertorio-details-body">
+            {complementary.map(([label, value]) => (
+              <p key={label}>
+                <strong>{label}.</strong> {value}
+              </p>
+            ))}
+          </div>
+        </details>
       ) : null}
     </article>
   );
@@ -38,108 +53,194 @@ function Ficha({ ficha }: { ficha: FichaRepertorio }) {
 
 export function MobileRepertorio() {
   const [axis, setAxis] = useState('Todos');
+  const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
-  const selected =
-    axis === 'Todos' ? FICHAS[0] : FICHAS.find((ficha) => ficha.eixo === axis);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const filteredFichas =
+    axis === 'Todos' ? FICHAS : FICHAS.filter((ficha) => ficha.eixo === axis);
+  const activeFicha = filteredFichas[activeIndex];
+
   useOverlayLock('repertorio-sheet', open);
+
+  const selectAxis = (nextAxis: string) => {
+    setAxis(nextAxis);
+    setActiveIndex(0);
+    setOpen(false);
+  };
+
+  const changeFicha = (delta: number) => {
+    if (filteredFichas.length < 2) return;
+    setActiveIndex(
+      (current) =>
+        (current + delta + filteredFichas.length) % filteredFichas.length,
+    );
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    pointerStart.current = { x: event.clientX, y: event.clientY };
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!start || filteredFichas.length < 2) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      changeFicha(dx < 0 ? 1 : -1);
+    }
+  };
+
   return (
     <section
       id="repertorio"
-      className="relative overflow-hidden bg-[#0b0c12] px-6 py-24 max-[359px]:px-5"
+      className="mobile-repertorio-section"
+      aria-labelledby="mobile-repertorio-title"
     >
       <MobileReveal>
-        <h2 className="font-display text-[32px] leading-[1.08] font-light tracking-[-0.035em]">
+        <p className="mobile-repertorio-eyebrow">Repertório</p>
+        <h2 id="mobile-repertorio-title" className="mobile-repertorio-title">
           Repertório que você sabe usar.
           <br />
-          <span className="text-[#8b8fa3]">Não só decorar.</span>
+          <span>Não só decorar.</span>
         </h2>
-        <p className="mt-3.5 text-base leading-[1.55] text-[#b4b8c8]">
+        <p className="mobile-repertorio-lead">
           Pensadores, leis, dados e obras, com a ideia central e como usar na
           prova.
         </p>
-        <p className="mt-3 text-[14px] text-[#8b8fa3]">
-          <span className="font-semibold text-[#e6e8ef]">
-            {LANDING_PROOF_STATS[0].value}
-          </span>{' '}
-          repertórios em{' '}
-          <span className="font-semibold text-[#e6e8ef]">{EIXOS.length}</span>{' '}
-          eixos e{' '}
-          <strong className="text-[#e6e8ef]">
-            {LANDING_PROOF_STATS[1].value}
-          </strong>{' '}
-          problemas sociais
-        </p>
-        <div className="mt-8 px-2">
-          {selected ? (
-            <Ficha ficha={selected} />
+
+        <div className="mobile-repertorio-stats" aria-label="Indicadores do acervo">
+          {LANDING_PROOF_STATS.map((stat) => (
+            <div key={stat.label}>
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div
+          className="mobile-repertorio-archive"
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            pointerStart.current = null;
+          }}
+        >
+          <div className="mobile-repertorio-back mobile-repertorio-back-one" aria-hidden="true">
+            <span>{LANDING_PROOF_STATS[1].value} / PROBLEMAS</span>
+            <strong>Ideias que se conectam.</strong>
+          </div>
+          <div className="mobile-repertorio-back mobile-repertorio-back-two" aria-hidden="true">
+            <span>{LANDING_PROOF_STATS[0].value} / ACERVO</span>
+            <strong>Um eixo de cada vez.</strong>
+          </div>
+          {activeFicha ? (
+            <Ficha key={activeFicha.nome} ficha={activeFicha} />
           ) : (
-            <p className="rounded-[10px] bg-[#12131b] p-5 text-[15px] leading-[1.55] text-[#b4b8c8]">
-              Nenhuma ficha em destaque deste eixo.{' '}
-              <Link
-                className="text-[#7f9bff] underline underline-offset-4"
-                to="/criar-conta"
-              >
-                Explore todos os repertórios.
-              </Link>
-            </p>
+            <div className="mobile-repertorio-empty" role="status">
+              <strong>Nenhum repertório neste eixo.</strong>
+              <p>Escolha outro eixo ou volte para a visão geral.</p>
+              <button type="button" onClick={() => selectAxis('Todos')}>
+                Ver todos os eixos
+              </button>
+            </div>
           )}
         </div>
-        <div className="mt-9 flex flex-col items-start gap-1">
-          <Link
-            to="/criar-conta"
-            className="inline-flex min-h-12 items-center text-[16px] font-semibold text-[#7f9bff]"
+
+        <div className="mobile-repertorio-controls" aria-live="polite">
+          <button
+            type="button"
+            className="mobile-repertorio-arrow focus-ring"
+            aria-label="Referência anterior"
+            onClick={() => changeFicha(-1)}
+            disabled={filteredFichas.length < 2}
           >
-            Explorar os 113 repertórios →
+            <ChevronLeft size={19} aria-hidden="true" />
+          </button>
+          <div
+            className="mobile-repertorio-indicators"
+            role="tablist"
+            aria-label="Referências do eixo selecionado"
+          >
+            {filteredFichas.map((ficha, index) => (
+              <button
+                key={ficha.nome}
+                type="button"
+                role="tab"
+                aria-label={`Referência ${index + 1}`}
+                aria-selected={index === activeIndex}
+                tabIndex={index === activeIndex ? 0 : -1}
+                className="mobile-repertorio-indicator focus-ring"
+                onClick={() => setActiveIndex(index)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    changeFicha(1);
+                  } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    changeFicha(-1);
+                  } else if (event.key === 'Home') {
+                    event.preventDefault();
+                    setActiveIndex(0);
+                  } else if (event.key === 'End') {
+                    event.preventDefault();
+                    setActiveIndex(filteredFichas.length - 1);
+                  }
+                }}
+              >
+                <i aria-hidden="true" />
+              </button>
+            ))}
+            {filteredFichas.length === 0 ? (
+              <span className="mobile-repertorio-count">00 / 00</span>
+            ) : (
+              <span className="mobile-repertorio-count">
+                {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                {String(filteredFichas.length).padStart(2, '0')}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="mobile-repertorio-arrow focus-ring"
+            aria-label="Próxima referência"
+            onClick={() => changeFicha(1)}
+            disabled={filteredFichas.length < 2}
+          >
+            <ChevronRight size={19} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="mobile-repertorio-actions">
+          <Link to="/criar-conta" className="mobile-repertorio-cta focus-ring">
+            Explorar repertório <ChevronRight size={17} aria-hidden="true" />
           </Link>
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger asChild>
-              <button
-                type="button"
-                className="min-h-11 text-[15px] text-[#b4b8c8] underline underline-offset-4"
-              >
+              <button type="button" className="mobile-repertorio-filter focus-ring">
                 Filtrar por eixo
               </button>
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-40 bg-black/65" />
-              <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto rounded-t-[20px] bg-[#12131b] px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(0_0_0_/_0.3)] outline-none data-[state=open]:animate-[sheet-in_300ms_ease-out] motion-reduce:data-[state=open]:animate-none">
-                <div className="mx-auto h-1 w-10 rounded-full bg-[#3a3d4c]" />
-                <div className="mt-4 flex items-center justify-between">
-                  <Dialog.Title className="text-[20px] font-semibold">
-                    Filtrar por eixo
-                  </Dialog.Title>
+              <Dialog.Content className="mobile-repertorio-sheet fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto outline-none">
+                <div className="mobile-repertorio-sheet-handle" />
+                <div className="mobile-repertorio-sheet-head">
+                  <Dialog.Title>Filtrar por eixo</Dialog.Title>
                   <Dialog.Close asChild>
-                    <button
-                      type="button"
-                      className="min-h-11 px-2 text-[15px] text-[#7f9bff]"
-                    >
+                    <button type="button" className="focus-ring">
                       Fechar
                     </button>
                   </Dialog.Close>
                 </div>
-                <div className="mt-3">
-                  <AxisOption
-                    axis="Todos"
-                    selected={axis === 'Todos'}
-                    onSelect={() => {
-                      setAxis('Todos');
-                      setOpen(false);
-                    }}
-                  />
+                <div className="mobile-repertorio-axis-options">
+                  <AxisOption axis="Todos" selected={axis === 'Todos'} onSelect={() => selectAxis('Todos')} />
                   {EIXOS.map((item) => (
-                    <AxisOption
-                      key={item}
-                      axis={item}
-                      selected={axis === item}
-                      onSelect={() => {
-                        setAxis(item);
-                        setOpen(false);
-                      }}
-                    />
+                    <AxisOption key={item} axis={item} selected={axis === item} onSelect={() => selectAxis(item)} />
                   ))}
                 </div>
                 <Dialog.Description className="sr-only">
-                  Escolha um eixo para ver a primeira ficha em destaque.
+                  Escolha um eixo para atualizar as referências disponíveis.
                 </Dialog.Description>
               </Dialog.Content>
             </Dialog.Portal>
@@ -160,15 +261,9 @@ function AxisOption({
   onSelect: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="flex min-h-[48px] w-full items-center justify-between border-b border-[#2c2f42] text-left text-[15px] text-[#e6e8ef]"
-    >
+    <button type="button" onClick={onSelect} className="mobile-repertorio-axis-option">
       <span>{axis}</span>
-      {selected ? (
-        <Check size={18} className="text-[#a9b8ff]" aria-label="Selecionado" />
-      ) : null}
+      {selected ? <Check size={18} aria-label="Selecionado" /> : null}
     </button>
   );
 }
