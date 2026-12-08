@@ -28,8 +28,8 @@ function PlanosDesktop({
   onCicloChange: (ciclo: Ciclo) => void;
 }) {
   return (
-    <section id="planos" className="landing-section scroll-mt-20 px-6">
-      <header className="mx-auto max-w-[760px] text-center">
+    <section id="planos" className="v5-plans landing-section scroll-mt-20 px-6">
+      <header className="v5-plan-head mx-auto max-w-[900px]">
         <LineReveal as="h2" className="font-display text-text text-[56px] leading-[1.04] font-light tracking-[-0.04em]">
           {textosPlanos.tituloInicio}{' '}
           <span className="text-text-3">{textosPlanos.tituloFim}</span>
@@ -37,10 +37,8 @@ function PlanosDesktop({
         <p className="text-text-2 mx-auto mt-5 max-w-[680px] text-[17px] leading-[1.6]">
           {textosPlanos.descricao}
         </p>
-      </header>
-      <div className="mt-8 flex justify-center">
         <CicloSelector ciclo={ciclo} onChange={onCicloChange} />
-      </div>
+      </header>
       <div className="mx-auto mt-10 grid max-w-[1000px] grid-cols-2 items-stretch gap-5">
         <PlanoCard tipo="gratis" ciclo={ciclo} />
         <PlanoCard tipo="pro" ciclo={ciclo} />
