@@ -48,7 +48,7 @@ export function TemasMarquee() {
     <section
       aria-label="Temas"
       data-cover-section
-      className="landing-section border-border-subtle bg-bg motion-safe:desk:-mt-[100vh] motion-safe:desk:flex motion-safe:desk:min-h-screen motion-safe:desk:flex-col motion-safe:desk:justify-center relative z-[1] overflow-hidden rounded-t-none border-t"
+      className="v5-themes landing-section border-border-subtle bg-bg relative z-[1] overflow-hidden rounded-t-none border-t"
     >
       <div data-cover-content className="relative z-[1] w-full">
         {isMobile || reduceMotion ? <Reveal>{content}</Reveal> : content}
