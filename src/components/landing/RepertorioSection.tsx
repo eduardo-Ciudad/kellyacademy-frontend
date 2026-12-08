@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -25,9 +25,19 @@ import {
 } from '@/lib/repertorio';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { LineReveal } from '@/components/landing/fx/LineReveal';
-import { LANDING_PROOF_STATS } from '@/components/landing/data/landingProof';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const ROTATION_DURATION = 7_000;
+
+const normalizeSearch = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
 
 const TYPE_STYLES: Record<
   FichaRepertorio['tipo'],
@@ -44,30 +54,65 @@ export function RepertorioSection() {
 }
 
 function RepertorioDesktop() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const stage =
+        sectionRef.current?.querySelector<HTMLElement>('.v5-archive-stage');
+      if (!stage) return;
+      const media = gsap.matchMedia();
+      media.add(
+        '(min-width: 960px) and (prefers-reduced-motion: no-preference)',
+        () => {
+          gsap.fromTo(
+            stage,
+            { y: 42, rotateX: 5, opacity: 0.35 },
+            {
+              y: 0,
+              rotateX: 0,
+              opacity: 1,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: stage,
+                start: 'top 88%',
+                end: 'top 55%',
+                scrub: 0.7,
+              },
+            },
+          );
+          return () => undefined;
+        },
+      );
+      return () => media.revert();
+    },
+    { scope: sectionRef },
+  );
+
   return (
-    <section id="repertorio" className="landing-section scroll-mt-20 px-6">
-      <div className="mx-auto max-w-[1200px]">
-        <header className="flex items-end justify-between gap-8">
-          <LineReveal as="h2" className="text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance">
+    <section
+      ref={sectionRef}
+      id="repertorio"
+      className="v5-repertorio editorial-rep scroll-mt-20 px-6"
+    >
+      <div className="rep-layout mx-auto max-w-[1160px]">
+        <div className="rep-editorial">
+          <header className="flex max-w-[560px] flex-col items-start gap-4">
+          <LineReveal
+            as="h2"
+            className="text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance"
+          >
             Repertório que você sabe usar.{' '}
             <span className="text-text-3">Não só decorar.</span>
           </LineReveal>
-          <p className="text-text-3 max-w-[360px] text-[17px] leading-[1.6] text-pretty">
+          <p className="text-text-3 max-w-[500px] text-[17px] leading-[1.6] text-pretty">
             Pensadores, leis, dados e obras curados por eixo do ENEM — com a
             ideia central e o erro que derruba sua C2.
           </p>
-        </header>
+          </header>
 
-        <div className="border-surface-2 mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 border-y py-4 text-center font-mono text-xs tracking-[0.04em]">
-          {LANDING_PROOF_STATS.map((stat) => (
-            <span key={stat.label} className="text-text-3">
-              <strong className="text-text">{stat.value}</strong> {stat.label}
-            </span>
-          ))}
-        </div>
-
-        <div data-repertorio-depth className="mt-16 grid grid-cols-4">
-          {REPERTORIO_STATS.map((stat, index) => (
+          <div className="v5-repertorio-stats stats mt-10 grid grid-cols-3">
+          {REPERTORIO_STATS.slice(0, 3).map((stat, index) => (
             <div
               key={stat.label}
               className={
@@ -89,13 +134,37 @@ function RepertorioDesktop() {
               </p>
             </div>
           ))}
-        </div>
+          </div>
 
-        <Reveal>
-          <RepertorioExplorer />
+        <Reveal className="rep-archive-reveal">
+          <div className="v5-archive-stage">
+            <div className="v5-archive-shadow" aria-hidden="true" />
+            <ArchiveBackCard
+              className="back-two"
+              label={`${REPERTORIO_STATS[1].value} / EIXOS`}
+              title={
+                <>
+                  Cultura
+                  <br />e sociedade.
+                </>
+              }
+            />
+            <ArchiveBackCard
+              className="back-one"
+              label={`${REPERTORIO_STATS[2].value} / PROBLEMAS SOCIAIS`}
+              title={
+                <>
+                  Ideias que
+                  <br />
+                  se conectam.
+                </>
+              }
+            />
+            <RepertorioExplorer />
+          </div>
         </Reveal>
 
-        <div className="mt-10">
+        <div className="rep-cta">
           <Link
             to="/criar-conta"
             className="focus-ring text-text hover:text-accent-text inline-flex min-h-11 items-center gap-2 rounded-md text-[15px] font-semibold transition-colors motion-reduce:transition-none"
@@ -104,8 +173,26 @@ function RepertorioDesktop() {
             <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
           </Link>
         </div>
+        </div>
       </div>
     </section>
+  );
+}
+
+function ArchiveBackCard({
+  className,
+  label,
+  title,
+}: {
+  className: string;
+  label: string;
+  title: React.ReactNode;
+}) {
+  return (
+    <div className={`archive-back ${className}`} aria-hidden="true">
+      <span>{label}</span>
+      <b>{title}</b>
+    </div>
   );
 }
 
@@ -117,6 +204,7 @@ function RepertorioExplorer() {
   const progress = useMotionValue(0);
   const elapsedRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
   const [automaticDisabled, setAutomaticDisabled] = useState(false);
   const [automaticPaused, setAutomaticPaused] = useState(false);
   const [pageVisible, setPageVisible] = useState(
@@ -131,7 +219,35 @@ function RepertorioExplorer() {
       document.removeEventListener('visibilitychange', updateVisibility);
   }, []);
 
-  const automaticAvailable = isDesktop && !reduceMotion && !automaticDisabled;
+  const visibleFichas = useMemo(() => {
+    const query = normalizeSearch(searchQuery.trim());
+    if (!query) return FICHAS;
+    return FICHAS.filter((ficha) =>
+      [
+        ficha.nome,
+        ficha.subtitulo,
+        ficha.eixo,
+        ficha.typeLabel,
+        ficha.ideiaCentral,
+      ]
+        .filter((value): value is string => Boolean(value))
+        .map(normalizeSearch)
+        .join(' ')
+        .includes(query),
+    );
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (activeIndex >= visibleFichas.length && visibleFichas.length > 0) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, visibleFichas.length]);
+
+  const automaticAvailable =
+    isDesktop &&
+    !reduceMotion &&
+    !automaticDisabled &&
+    visibleFichas.length > 0;
 
   useAnimationFrame((_time, delta) => {
     if (!automaticAvailable || automaticPaused || !inView || !pageVisible)
@@ -139,7 +255,7 @@ function RepertorioExplorer() {
     elapsedRef.current += delta;
     if (elapsedRef.current >= ROTATION_DURATION) {
       elapsedRef.current %= ROTATION_DURATION;
-      setActiveIndex((current) => (current + 1) % FICHAS.length);
+      setActiveIndex((current) => (current + 1) % visibleFichas.length);
     }
     progress.set(elapsedRef.current / ROTATION_DURATION);
   });
@@ -151,36 +267,41 @@ function RepertorioExplorer() {
     progress.set(0);
   };
   const { tabRefs, onKeyDown } = useRovingTabs({
-    count: FICHAS.length,
+    count: visibleFichas.length,
     onSelect: selectTab,
   });
 
-  const activeFicha = FICHAS[activeIndex];
+  const activeFicha = visibleFichas[activeIndex] ?? FICHAS[0];
 
   return (
     <div
       ref={explorerRef}
-      className="border-surface-2 bg-photo-drop relative mt-[72px] overflow-hidden rounded-[20px] border"
+      className="archive-front border-surface-2 bg-photo-drop relative mt-0 overflow-hidden rounded-[20px] border"
     >
-      <div className="desk:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] grid grid-cols-1">
+      <div className="archive-front-grid grid">
         <div className="border-border-subtle desk:border-r desk:border-b-0 flex min-w-0 flex-col gap-2.5 border-b p-4 sm:p-6">
-          <Link
-            to="/criar-conta"
+          <label
             aria-label="Criar conta para buscar no repertório"
-            className="focus-ring border-control bg-bg text-text-3 hover:border-possivel-border rounded-input text-body mb-1.5 flex min-h-12 items-center gap-2.5 border px-3.5 text-left transition-colors motion-reduce:transition-none"
+            className="focus-within:border-possivel-border border-control bg-bg text-text-3 rounded-input text-body flex min-h-12 items-center gap-2.5 border px-3.5 transition-colors"
           >
             <Search size={16} strokeWidth={2} aria-hidden="true" />
-            <span>Buscar por tema, pensador ou palavra-chave</span>
-          </Link>
+            <span className="sr-only">Buscar repertório</span>
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="Buscar por tema, pensador ou palavra-chave"
+              placeholder="Buscar referência"
+              className="text-text placeholder:text-text-3 min-w-0 flex-1 bg-transparent outline-none"
+            />
+          </label>
 
           <div
-            data-repertorio-depth
             role="tablist"
             aria-label="Repertórios em destaque"
             aria-orientation="vertical"
             className="flex flex-col gap-2"
           >
-            {FICHAS.map((ficha, index) => {
+            {visibleFichas.map((ficha, index) => {
               const selected = index === activeIndex;
               const styles = TYPE_STYLES[ficha.tipo];
               return (
@@ -227,8 +348,13 @@ function RepertorioExplorer() {
                 </button>
               );
             })}
+            {visibleFichas.length === 0 ? (
+              <p className="text-text-3 border-border-subtle rounded-inner border border-dashed px-3.5 py-4 text-sm leading-6">
+                Nenhuma referência encontrada neste recorte.
+              </p>
+            ) : null}
           </div>
-          <div className="mx-1 mt-2 flex min-h-11 items-center justify-between gap-3">
+          <div className="mx-1 mt-auto flex min-h-11 items-center justify-between gap-3">
             <p className="text-text-3 text-small">
               Exemplos reais da base · {TOTAL_REPERTORIOS} repertórios ativos
             </p>
@@ -250,7 +376,7 @@ function RepertorioExplorer() {
           </div>
         </div>
 
-        <div data-repertorio-depth className="desk:min-h-[620px] min-w-0">
+        <div className="archive-detail min-w-0">
           <AnimatePresence mode="wait" initial={false}>
             <FichaPanel
               key={activeFicha.nome}
@@ -287,7 +413,7 @@ function FichaPanel({
         duration: reduceMotion ? 0 : DUR.fast,
         ease: EASE_OUT,
       }}
-      className="desk:min-h-[620px] flex flex-col gap-5 p-5 sm:p-8 sm:px-[34px]"
+      className="flex flex-col gap-5 p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span
@@ -314,38 +440,6 @@ function FichaPanel({
         <p className="text-text text-body">{ficha.ideiaCentral}</p>
       </div>
 
-      {ficha.lembre ? (
-        <div className="border-nav-active bg-accent-tint rounded-inner flex gap-3 border px-4 py-3.5">
-          <Lightbulb
-            size={20}
-            strokeWidth={2}
-            aria-hidden="true"
-            className="text-accent-text mt-0.5 shrink-0"
-          />
-          <div>
-            <p className="text-accent-text text-small mb-1 font-semibold">
-              Lembre na prova
-            </p>
-            <p className="text-text-body text-body">{ficha.lembre}</p>
-          </div>
-        </div>
-      ) : null}
-
-      {ficha.comoUsar || ficha.evite ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {ficha.comoUsar ? (
-            <InfoBlock title="Como usar" tone="text-success">
-              {ficha.comoUsar}
-            </InfoBlock>
-          ) : null}
-          {ficha.evite ? (
-            <InfoBlock title="Evite" tone="text-danger">
-              {ficha.evite}
-            </InfoBlock>
-          ) : null}
-        </div>
-      ) : null}
-
       {ficha.exemplo ? (
         <div>
           <p className="text-text-3 text-eyebrow mb-2 font-mono uppercase">
@@ -355,6 +449,50 @@ function FichaPanel({
             {ficha.exemplo}
           </p>
         </div>
+      ) : null}
+
+      {ficha.lembre || ficha.comoUsar || ficha.evite ? (
+        <details className="archive-guidance border-border-subtle rounded-inner border px-4 py-3">
+          <summary className="text-text-2 flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            Orientação para usar
+            <span
+              aria-hidden="true"
+              className="text-accent-text text-lg leading-none"
+            >
+              +
+            </span>
+          </summary>
+          <div className="mt-3 grid gap-3">
+            {ficha.lembre ? (
+              <div className="border-nav-active bg-accent-tint rounded-inner flex gap-3 border px-3.5 py-3">
+                <Lightbulb
+                  size={18}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="text-accent-text mt-0.5 shrink-0"
+                />
+                <div>
+                  <p className="text-accent-text text-small mb-1 font-semibold">
+                    Lembre na prova
+                  </p>
+                  <p className="text-text-body text-small leading-6">
+                    {ficha.lembre}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+            {ficha.comoUsar ? (
+              <InfoBlock title="Como usar" tone="text-success">
+                {ficha.comoUsar}
+              </InfoBlock>
+            ) : null}
+            {ficha.evite ? (
+              <InfoBlock title="Evite" tone="text-danger">
+                {ficha.evite}
+              </InfoBlock>
+            ) : null}
+          </div>
+        </details>
       ) : null}
 
       <div className="mt-auto flex flex-wrap gap-2">
