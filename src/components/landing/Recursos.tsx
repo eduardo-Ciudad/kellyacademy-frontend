@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useReducedMotion } from 'motion/react';
 import { JuliaAvatar } from '@/components/landing/JuliaAvatar';
 import { useRovingTabs } from '@/components/landing/useRovingTabs';
@@ -12,17 +9,13 @@ import {
 } from '@/components/landing/data/recursosDesktop';
 import { TEMAS_POSSIVEIS_PREVIEW } from '@/components/landing/data/temasEnem';
 import { LandingCtaLink } from '@/components/landing/shared/LandingCtaLink';
-import { getLenis } from '@/hooks/lenisInstance';
-import {
-  stepFromProgress,
-  stepScrollTarget,
-} from '@/components/landing/fx/redacaoMotion';
 import { scrollToLandingAnchor } from '@/components/landing/scrollToLandingAnchor';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const PAPER_LINE_WIDTHS = ['88%', '94%', '76%', '90%', '64%', '84%', '70%'];
 const STAGE_ID = 'recursos-panel';
+const COMPLEMENTARY_RESOURCES = RECURSOS_DESKTOP.filter(
+  (resource) => resource.id !== 'foto',
+);
 
 export function Recursos() {
   return <RecursosDesktop />;
@@ -30,78 +23,24 @@ export function Recursos() {
 
 function RecursosDesktop() {
   const sectionRef = useRef<HTMLElement>(null);
-  const activeRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const reducedMotion = useReducedMotion() === true;
   const { tabRefs, onKeyDown } = useRovingTabs({
-    count: RECURSOS_DESKTOP.length,
-    onSelect: selectResource,
+    count: COMPLEMENTARY_RESOURCES.length,
+    onSelect: (index) =>
+      selectResource(RECURSOS_DESKTOP.indexOf(COMPLEMENTARY_RESOURCES[index])),
   });
 
   function selectResource(index: number) {
-    activeRef.current = index;
     setActiveIndex(index);
-    const trigger = ScrollTrigger.getById('recursos-desktop');
-    if (!trigger) return;
-    const target = stepScrollTarget(
-      trigger.start,
-      trigger.end,
-      index,
-      RECURSOS_DESKTOP.length,
-    );
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(target, { duration: 0.8 });
-    else window.scrollTo({ top: target, behavior: 'smooth' });
   }
-
-  useGSAP(
-    () => {
-      if (reducedMotion || !sectionRef.current) return;
-      const media = gsap.matchMedia();
-      media.add(
-        '(min-width: 960px) and (prefers-reduced-motion: no-preference)',
-        () => {
-          const fills = gsap.utils.toArray<HTMLElement>(
-            '[data-resource-progress]',
-          );
-          gsap.set(fills, { scaleX: 0, transformOrigin: 'left center' });
-          ScrollTrigger.create({
-            id: 'recursos-desktop',
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: '+=300%',
-            pin: true,
-            scrub: true,
-            onUpdate: (self) => {
-              const index = stepFromProgress(
-                self.progress,
-                RECURSOS_DESKTOP.length,
-              );
-              const local = Math.min(
-                1,
-                Math.max(0, self.progress * RECURSOS_DESKTOP.length - index),
-              );
-              gsap.set(fills, { scaleX: 0 });
-              gsap.set(fills[index], { scaleX: local });
-              if (index !== activeRef.current) {
-                activeRef.current = index;
-                setActiveIndex(index);
-              }
-            },
-          });
-        },
-      );
-      return () => media.revert();
-    },
-    { scope: sectionRef, dependencies: [reducedMotion] },
-  );
 
   if (reducedMotion) {
     return (
       <section
         id="recursos"
         ref={sectionRef}
-        className="bg-bg scroll-mt-20 px-6 py-24"
+        className="v5-resources bg-bg scroll-mt-20 px-6 py-24"
       >
         <div className="mx-auto max-w-[1200px]">
           <ResourceHeader />
@@ -128,79 +67,77 @@ function RecursosDesktop() {
     <section
       id="recursos"
       ref={sectionRef}
-      className="landing-section bg-bg desk:h-screen desk:py-0 scroll-mt-20 px-6"
+      className="v5-resources landing-section bg-bg desk:py-0 scroll-mt-20 px-6"
     >
-      <div className="desk:pt-[72px] mx-auto flex h-screen max-w-[1200px] items-start gap-20">
-        <div className="w-[460px] shrink-0">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="sectionhead mb-7">
           <ResourceHeader />
-          <div role="tablist" aria-label="Recursos" className="mt-9">
-            {RECURSOS_DESKTOP.map((resource, index) => {
-              const active = activeIndex === index;
-              return (
-                <div
-                  key={resource.id}
-                  className="relative border-t border-[#1f2130]"
-                >
-                  <span
-                    aria-hidden="true"
-                    data-resource-progress
-                    className="absolute top-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-[#7f9bff]"
-                  />
-                  <button
-                    ref={(element) => {
-                      tabRefs.current[index] = element;
-                    }}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-controls={STAGE_ID}
-                    id={`recurso-tab-${resource.id}`}
-                    onClick={() => selectResource(index)}
-                    onKeyDown={(event) => onKeyDown(event, index)}
-                    className={`flex min-h-16 w-full items-center gap-4 text-left ${active ? 'text-text' : 'text-text-3'}`}
-                  >
-                    <span className="text-text-3 w-8 font-mono text-xs">
-                      {resource.number}
-                    </span>
-                    <span className="font-display text-2xl font-normal tracking-[-0.02em]">
-                      {resource.title}
-                    </span>
-                    {resource.pro && (
-                      <span className="ml-auto font-mono text-[11px] tracking-[0.12em] text-[#a9b8ff]">
-                        PRO
-                      </span>
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-          <div className="min-h-[155px]">
-            <ResourceCopy resource={RECURSOS_DESKTOP[activeIndex]} />
-          </div>
-          <ResourceCta />
         </div>
-        <div
-          id={STAGE_ID}
-          role="tabpanel"
-          aria-labelledby={`recurso-tab-${RECURSOS_DESKTOP[activeIndex].id}`}
-          className="relative h-[620px] min-w-0 flex-1 overflow-hidden rounded-[28px] bg-[#12131b]"
-        >
-          {RECURSOS_DESKTOP.map((resource, index) => {
-            const active = index === activeIndex;
-            return (
-              <div
-                key={`${resource.id}-${active ? activeIndex : 'idle'}`}
-                data-resource-scene
-                data-testid="resource-scene"
-                aria-hidden={!active}
-                className={`absolute inset-0 transition-[opacity,transform] duration-[600ms] ease-[cubic-bezier(.22,1,.36,1)] ${active ? 'pointer-events-auto translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-10 scale-[.97] opacity-0'}`}
+        <article className="feature main-feature grid grid-cols-2 items-center gap-20">
+          <div>
+            <span className="text-text-3 mb-4 block font-mono text-xs tracking-[0.14em]">
+              {RECURSOS_DESKTOP[activeIndex].number} / {RECURSOS_DESKTOP[activeIndex].title}
+            </span>
+            <h3 className="font-display text-text font-light tracking-[-0.045em]">
+              {activeIndex === 0 ? <>Escreveu à mão?<br />Não precisa digitar.</> : RECURSOS_DESKTOP[activeIndex].title}
+            </h3>
+            <ResourceCopy resource={RECURSOS_DESKTOP[activeIndex]} />
+            {activeIndex !== 0 && (
+              <button
+                type="button"
+                className="focus-ring text-text-3 hover:text-text mt-2 inline-flex min-h-10 items-center text-sm underline-offset-4 hover:underline"
+                onClick={() => selectResource(0)}
               >
-                <ResourceScene resource={resource} animate={active} />
-              </div>
+                Voltar para a foto da redação
+              </button>
+            )}
+          </div>
+          <div
+            id={STAGE_ID}
+            role="tabpanel"
+            aria-label={`Demonstração: ${RECURSOS_DESKTOP[activeIndex].title}`}
+            {...(activeIndex !== 0
+              ? { 'aria-labelledby': `recurso-tab-${RECURSOS_DESKTOP[activeIndex].id}` }
+              : {})}
+            className="feature-visual relative h-[460px] min-w-0 overflow-hidden rounded-[22px] bg-[#12131b]"
+          >
+            <div data-resource-scene data-testid="resource-scene" className="size-full">
+              <ResourceScene key={RECURSOS_DESKTOP[activeIndex].id} resource={RECURSOS_DESKTOP[activeIndex]} animate />
+            </div>
+          </div>
+        </article>
+        <div role="tablist" aria-label="Recursos" className="resource-index">
+          {COMPLEMENTARY_RESOURCES.map((resource) => {
+            const index = RECURSOS_DESKTOP.indexOf(resource);
+            const active = activeIndex === index;
+            return (
+              <article key={resource.id} className="resource-row">
+                <span aria-hidden="true" className="mb-3 block h-px bg-[#7f9bff] opacity-40" />
+                <button
+                  ref={(element) => {
+                    tabRefs.current[COMPLEMENTARY_RESOURCES.indexOf(resource)] = element;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={STAGE_ID}
+                  id={`recurso-tab-${resource.id}`}
+                  onClick={() => selectResource(index)}
+                  onKeyDown={(event) =>
+                    onKeyDown(event, COMPLEMENTARY_RESOURCES.indexOf(resource))
+                  }
+                  className={`focus-ring flex min-h-12 w-full items-center gap-3 text-left ${active ? 'text-text' : 'text-text-3'}`}
+                >
+                  <span className="font-mono text-xs">{resource.number}</span>
+                  <span className="font-display text-xl font-normal tracking-[-0.02em]">{resource.title}</span>
+                  {resource.pro && <span className="ml-auto font-mono text-[10px] tracking-[0.12em] text-[#a9b8ff]">PRO</span>}
+                </button>
+                {active ? null : <ResourceCopy resource={resource} />}
+              </article>
             );
           })}
         </div>
+        <ResourceCta />
       </div>
     </section>
   );
