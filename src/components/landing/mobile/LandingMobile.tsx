@@ -1,6 +1,7 @@
 import { MobileHeader } from './MobileHeader';
 import { MobileHero } from './MobileHero';
 import { MobileCorrecao } from './MobileCorrecao';
+import { MobileTemas } from './MobileTemas';
 import { MobileCiclo } from './MobileCiclo';
 import { MobileRepertorio } from './MobileRepertorio';
 import { MobileRecursos } from './MobileRecursos';
@@ -16,11 +17,12 @@ export function LandingMobile() {
       <main className="pb-[calc(64px+env(safe-area-inset-bottom))]">
         <MobileHero />
         <MobileCorrecao />
-        <MobileCiclo />
+        <MobileTemas />
         <MobileRepertorio />
+        <MobileCiclo />
         <MobileRecursos />
-        <MobilePlanos />
         <MobileCompetencias />
+        <MobilePlanos />
         <MobileFinal />
       </main>
       <MobileStickyCta />
