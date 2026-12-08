@@ -13,7 +13,7 @@ function CtaFinalDesktop() {
     <section
       id="comecar"
       data-inline-cta
-      className="landing-section border-surface-2 bg-bg relative scroll-mt-20 overflow-hidden border-t px-6"
+      className="v5-final-cta landing-section border-surface-2 bg-bg relative scroll-mt-20 overflow-hidden border-t px-6"
     >
       <BrandWatermark className="right-[-120px] bottom-[-140px]" />
       <Reveal className="relative z-10 mx-auto max-w-[1200px] text-center">
