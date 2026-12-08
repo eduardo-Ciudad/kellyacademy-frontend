@@ -31,11 +31,31 @@ export function useLandingDepth(scope: React.RefObject<HTMLElement | null>) {
           '[data-line-reveal]',
           root,
         );
-        gsap.set(lineTargets, { yPercent: 100, force3D: true });
+        // Keep headings readable when the page is entered through an anchor or
+        // restored at a deep scroll position. Targets already in the viewport
+        // must not remain in the pre-reveal state while ScrollTrigger boots.
+        lineTargets.forEach((target) => {
+          const rect = target.getBoundingClientRect();
+          const alreadyVisible =
+            rect.top <= window.innerHeight * 0.86 && rect.bottom >= 0;
+          gsap.set(target, {
+            yPercent: alreadyVisible ? 0 : 100,
+            force3D: true,
+          });
+        });
         ScrollTrigger.batch(lineTargets, {
           start: 'top 86%',
-          once: true,
+          once: false,
           onEnter: (elements) =>
+            gsap.to(elements, {
+              yPercent: 0,
+              duration: mobile ? 0.55 : 0.7,
+              stagger: 0.08,
+              ease: 'power3.out',
+              overwrite: true,
+              force3D: true,
+            }),
+          onEnterBack: (elements) =>
             gsap.to(elements, {
               yPercent: 0,
               duration: mobile ? 0.55 : 0.7,
