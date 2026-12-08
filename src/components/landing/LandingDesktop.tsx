@@ -11,7 +11,7 @@ import { LandingNav } from '@/components/landing/LandingNav';
 import { Planos } from '@/components/landing/Planos';
 import { RepertorioSection } from '@/components/landing/RepertorioSection';
 import { Recursos } from '@/components/landing/Recursos';
-import { RedacaoScroll } from '@/components/landing/RedacaoScroll';
+import { ProductStorytelling } from '@/components/landing/ProductStorytelling';
 import { TemasMarquee } from '@/components/landing/TemasMarquee';
 
 export function LandingDesktop() {
@@ -27,7 +27,7 @@ export function LandingDesktop() {
       <main className="desk:pb-0 pb-[calc(78px+env(safe-area-inset-bottom))]">
         <Hero />
         <div data-cover-under className="relative z-0">
-          <RedacaoScroll />
+          <ProductStorytelling />
         </div>
         <TemasMarquee />
         <div className="bg-bg relative z-[2]">
