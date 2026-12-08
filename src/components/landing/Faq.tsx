@@ -14,14 +14,14 @@ function FaqDesktop() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="faq" className="landing-section scroll-mt-20 px-5 sm:px-6">
-      <div className="mx-auto max-w-[820px]">
+    <section id="faq" className="v5-faq landing-section scroll-mt-20 px-5 sm:px-6">
+      <div className="mx-auto max-w-[1040px]">
         <SectionHeader
           title="Dúvidas frequentes"
-          align="center"
-          className="mb-9"
+          description="Entenda como funciona a correção e comece com confiança."
+          className="faq-heading"
         />
-        <RevealGroup className="flex flex-col gap-2.5">
+        <RevealGroup className="faq-list flex flex-col">
           {FAQS.map((faq, index) => {
             const open = openIndex === index;
             const contentId = `faq-content-${index}`;
@@ -29,7 +29,7 @@ function FaqDesktop() {
             return (
               <RevealItem
                 key={faq.question}
-                className="border-border-subtle bg-surface rounded-inner overflow-hidden border"
+                className="faq-item border-border-subtle overflow-hidden border-b"
               >
                 <button
                   id={buttonId}
@@ -37,7 +37,7 @@ function FaqDesktop() {
                   aria-expanded={open}
                   aria-controls={contentId}
                   onClick={() => setOpenIndex(open ? null : index)}
-                  className="focus-ring text-text text-body rounded-inner flex min-h-[60px] w-full items-center justify-between gap-4 px-[22px] py-[18px] text-left font-semibold"
+                  className="focus-ring text-text text-body flex min-h-[60px] w-full items-center justify-between gap-4 py-6 text-left font-semibold"
                 >
                   {faq.question}
                   <motion.span
@@ -62,7 +62,7 @@ function FaqDesktop() {
                   }}
                   className="overflow-hidden"
                 >
-                  <p className="text-text-2 text-body px-[22px] pb-5">
+                  <p className="text-text-2 text-body max-w-[660px] pb-6">
                     {faq.answer}
                   </p>
                 </motion.div>
