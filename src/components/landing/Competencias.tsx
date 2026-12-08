@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { competenciasLanding } from '@/components/landing/data/competenciasLanding';
 import { BorderBeam } from '@/components/landing/fx/BorderBeam';
@@ -7,6 +10,8 @@ import { Reveal } from '@/components/landing/fx/Reveal';
 import { SectionHeader } from '@/components/landing/ui/SectionHeader';
 import { useRovingTabs } from '@/components/landing/useRovingTabs';
 import { competencias } from '@/lib/competencias';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const landingByCode = new Map(
   competenciasLanding.map((competencia) => [competencia.codigo, competencia]),
@@ -17,33 +22,53 @@ export function Competencias() {
 }
 
 function CompetenciasDesktop() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(2);
   const { tabRefs, onKeyDown } = useRovingTabs({
     count: competencias.length,
     onSelect: setActiveIndex,
+    orientation: 'horizontal',
   });
   const activeCompetencia = competencias[activeIndex];
   const activeContent = landingByCode.get(activeCompetencia.codigo)!;
 
+  useGSAP(() => {
+    const sculpture = sectionRef.current?.querySelector<HTMLElement>('[data-competency-sculpture]');
+    if (!sculpture) return;
+    const media = gsap.matchMedia();
+    media.add('(min-width: 960px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(sculpture, { '--p': 0 }, {
+        '--p': 1,
+        ease: 'none',
+        scrollTrigger: { trigger: sculpture, start: 'top 82%', end: 'bottom 42%', scrub: true },
+      });
+      return () => undefined;
+    });
+    return () => media.revert();
+  }, { scope: sectionRef });
+
   return (
     <section
       id="competencias"
-      className="landing-section scroll-mt-20 px-5 sm:px-6"
+      ref={sectionRef}
+      className="v5-competencias landing-section scroll-mt-20 px-5 sm:px-6"
     >
-      <div className="desk:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] mx-auto grid max-w-[1200px] gap-10">
-        <div>
+      <div className="mx-auto max-w-[1200px]">
           <SectionHeader
             eyebrow="As 5 competências"
             title="A mesma régua do ENEM."
             description="Até 200 pontos cada. Escolha uma para ver o que a Kelly avalia."
-            className="mb-7"
+            align="center"
+            className="section-header mb-7"
           />
+
+          <Sculpture />
 
           <div
             role="tablist"
             aria-label="Competências"
-            aria-orientation="vertical"
-            className="flex flex-col gap-2"
+            aria-orientation="horizontal"
+            className="comp-tabs flex gap-2"
           >
             {competencias.map((competencia, index) => {
               const selected = activeIndex === index;
@@ -81,10 +106,9 @@ function CompetenciasDesktop() {
               );
             })}
           </div>
-        </div>
 
         <Reveal>
-          <div className="border-border-subtle bg-surface rounded-panel relative self-start overflow-hidden border">
+          <div className="comp-panel-wrap border-border-subtle bg-surface rounded-panel relative self-start overflow-hidden border">
             <BorderBeam />
             <AnimatePresence mode="wait" initial={false}>
               <CompetenciaPanel
@@ -98,6 +122,33 @@ function CompetenciasDesktop() {
         </Reveal>
       </div>
     </section>
+  );
+}
+
+function Sculpture() {
+  return (
+    <div
+      className="v5-sculpture"
+      data-competency-sculpture
+      aria-label="Escultura das cinco competências do ENEM"
+      role="img"
+    >
+      <div className="v5-sculpture-axis" aria-hidden="true" />
+      <div className="v5-sculpture-object" aria-hidden="true">
+        {competencias.map((competencia, index) => (
+          <span
+            key={competencia.codigo}
+            data-competency-layer
+            className={`v5-sculpture-layer v5-sculpture-layer--${index + 1}`}
+            style={{ '--layer-index': index } as React.CSSProperties}
+          >
+            <b>{competencia.codigo}</b>
+            <small>200</small>
+          </span>
+        ))}
+      </div>
+      <span className="v5-sculpture-total">1000 <small>pontos máximos</small></span>
+    </div>
   );
 }
 
