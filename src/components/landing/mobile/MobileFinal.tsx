@@ -1,10 +1,85 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FAQS } from '@/components/landing/data/faqs';
 import { openCookiePreferences } from '@/lib/consent';
 import { LandingCtaLink } from '@/components/landing/shared/LandingCtaLink';
+import { KellyLogo } from '@/components/brand/KellyLogo';
 import { MobileReveal } from './MobileReveal';
 
 export function MobileFinal() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  return <><section id="faq" className="relative overflow-hidden bg-[#0b0c12] px-6 py-24 max-[359px]:px-5"><MobileReveal><h2 className="font-display text-[30px] leading-[1.08] font-light">Dúvidas frequentes</h2><div className="mt-7 border-t border-[#1f2130]">{FAQS.slice(0,4).map((faq,index) => { const open=openIndex===index; const contentId=`faq-mobile-content-${index}`; return <div key={faq.question} className="border-b border-[#1f2130]"><button type="button" aria-expanded={open} aria-controls={contentId} onClick={() => setOpenIndex(open?null:index)} className="flex min-h-[60px] w-full items-center justify-between gap-4 text-left text-[15px] font-medium">{faq.question}<span aria-hidden="true" className="text-[24px] text-[#7f9bff]">{open?'−':'+'}</span></button><div id={contentId} aria-hidden={!open} className={`overflow-hidden transition-[max-height,opacity] duration-300 motion-reduce:transition-none ${open?'max-h-60 opacity-100':'max-h-0 opacity-0'}`}><p className="pb-5 text-[15px] leading-[1.6] text-[#b4b8c8]">{faq.answer}</p></div></div>; })}</div></MobileReveal></section><section id="comecar" data-cta-zone="true" className="relative overflow-hidden bg-[#0b0c12] px-6 py-[88px] text-center max-[359px]:px-5"><div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgb(47_91_255_/_0.16),transparent_42%),radial-gradient(circle_at_85%_75%,rgb(132_72_255_/_0.12),transparent_42%)]" /><MobileReveal><h2 className="font-display relative text-[36px] leading-[1.04] font-light">Sua próxima redação <span className="text-[#b4b8c8]">pode ser a melhor.</span></h2><p className="relative mt-5 text-[16px] text-[#cfd2dd]">Descubra em minutos o que separa você da nota que quer.</p><LandingCtaLink posicao="cta_final" layout="mobile" equivalent className="relative mt-7 flex h-[52px] w-full items-center justify-center rounded-full bg-white text-[15px] font-semibold text-[#0b1b3a]">Corrigir minha redação grátis →</LandingCtaLink><p className="relative mt-4 text-[13px] text-[#8b8fa3]">4 correções grátis por mês · sem cartão</p></MobileReveal></section><footer className="border-t border-[#1f2130] px-6 py-6 max-[359px]:px-5"><p className="text-[16px] font-semibold">Kelly Academy</p><nav aria-label="Rodapé" className="mt-3 flex flex-wrap gap-x-4"><a href="/privacidade" className="flex min-h-11 items-center text-[15px] text-[#b4b8c8]">Privacidade</a><a href="/termos" className="flex min-h-11 items-center text-[15px] text-[#b4b8c8]">Termos</a><a href="/cookies" className="flex min-h-11 items-center text-[15px] text-[#b4b8c8]">Cookies</a><button type="button" onClick={openCookiePreferences} className="flex min-h-11 items-center text-[15px] text-[#b4b8c8]">Preferências de cookies</button></nav><p className="mt-4 text-[13px] leading-[1.5] text-[#8b8fa3]">© 2026 Kelly Academy · feito pela CiudadLab · não é afiliado ao INEP</p></footer></>;
+
+  return (
+    <>
+      <section id="faq" className="mobile-faq-section">
+        <MobileReveal>
+          <div className="mobile-faq-heading">
+            <p className="mobile-faq-eyebrow">Dúvidas</p>
+            <h2>O que você precisa saber.</h2>
+            <p>Entenda como funciona a correção e comece com confiança.</p>
+          </div>
+          <div className="mobile-faq-list">
+            {FAQS.map((faq, index) => {
+              const open = openIndex === index;
+              const contentId = `faq-mobile-content-${index}`;
+              return (
+                <div key={faq.question} className="mobile-faq-item">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={contentId}
+                    onClick={() => setOpenIndex(open ? null : index)}
+                    className="mobile-faq-trigger"
+                  >
+                    <span>{faq.question}</span>
+                    <span aria-hidden="true" className="mobile-faq-icon">{open ? '−' : '+'}</span>
+                  </button>
+                  <div id={contentId} hidden={!open} className="mobile-faq-answer">
+                    <p>{faq.answer}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </MobileReveal>
+      </section>
+
+      <section id="comecar" data-cta-zone="true" className="mobile-final-section">
+        <div aria-hidden="true" className="mobile-final-atmosphere" />
+        <MobileReveal>
+          <div className="mobile-final-content">
+            <p className="mobile-final-eyebrow">Sua próxima redação</p>
+            <h2>Sua próxima redação pode ser a melhor.</h2>
+            <p className="mobile-final-description">Descubra em minutos o que separa você da nota que quer.</p>
+            <LandingCtaLink
+              posicao="cta_final"
+              layout="mobile"
+              equivalent
+              className="mobile-final-cta"
+            >
+              Corrigir minha redação grátis <span aria-hidden="true">→</span>
+            </LandingCtaLink>
+            <p className="mobile-final-microcopy">4 correções grátis por mês · sem cartão · entre com Google</p>
+          </div>
+        </MobileReveal>
+      </section>
+
+      <footer className="mobile-footer">
+        <a href="#topo" aria-label="Kelly Academy — início" className="mobile-footer-brand">
+          <KellyLogo size={25} />
+        </a>
+        <p className="mobile-footer-description">Treino adaptativo para a redação do ENEM.</p>
+        <nav aria-label="Rodapé" className="mobile-footer-links">
+          <a href="#recursos">Recursos</a>
+          <a href="#planos">Planos</a>
+          <a href="#competencias">Competências</a>
+          <Link to="/privacidade">Privacidade</Link>
+          <Link to="/termos">Termos</Link>
+          <Link to="/cookies">Cookies</Link>
+          <button type="button" onClick={openCookiePreferences}>Preferências de cookies</button>
+        </nav>
+        <p className="mobile-footer-copyright">© 2026 Kelly Academy · feito pela CiudadLab · não é afiliado ao INEP</p>
+      </footer>
+    </>
+  );
 }
