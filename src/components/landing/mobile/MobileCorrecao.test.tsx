@@ -11,30 +11,37 @@ function renderSection() {
 describe('MobileCorrecao', () => {
   afterEach(cleanup);
 
-  it('abre em Desenvolvimento 2 com o apontamento C3 de 40 pontos', () => {
+  it('starts on the illustrative submission scene', () => {
     renderSection();
-    expect(screen.getByRole('tab', { name: 'Desenv. 2' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText('−40 em C3')).toBeTruthy();
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe('tab-desenvolvimento-2');
+    expect(screen.getByRole('tab', { name: /01 \/ Envio/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('Seu texto começa aqui.')).toBeTruthy();
+    expect(screen.getByText('Demonstração ilustrativa · nota de exemplo, não previsão.')).toBeTruthy();
   });
 
-  it('troca abas por clique e setas, voltando ao primeiro apontamento', () => {
+  it('navigates scenes by buttons and keyboard', () => {
     renderSection();
-    const activeTab = screen.getByRole('tab', { name: 'Desenv. 2' });
-    fireEvent.keyDown(activeTab, { key: 'ArrowRight' });
-    expect(screen.getByRole('tab', { name: 'Conclusão' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText('Proposta incompleta: agente vago, sem ação concreta, meio e detalhamento')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Desenv. 2' }));
-    expect(screen.getByText('−40 em C3')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Desenv. 2' }).getAttribute('tabindex')).toBe('0');
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima etapa' }));
+    expect(screen.getByRole('tab', { name: /02 \/ Apontamento/ }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(screen.getByRole('tab', { name: /02 \/ Apontamento/ }), { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: /03 \/ Diagnóstico/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('880')).toBeTruthy();
   });
 
-  it('alterna o apontamento e expõe o CTA equivalente', () => {
+  it('navigates scenes with a horizontal swipe without changing the CTA contract', () => {
     renderSection();
-    fireEvent.click(screen.getByRole('button', { name: /Ver o apontamento/ }));
-    expect(screen.getByText('−20 em C4')).toBeTruthy();
+    const stage = document.querySelector('.mobile-product-stage');
+    if (!stage) throw new Error('product stage not found');
+    fireEvent.pointerDown(stage, { clientX: 220, clientY: 180, pointerType: 'touch' });
+    fireEvent.pointerUp(stage, { clientX: 140, clientY: 188, pointerType: 'touch' });
+    expect(screen.getByRole('tab', { name: /02 \/ Apontamento/ }).getAttribute('aria-selected')).toBe('true');
     const cta = screen.getByRole('link', { name: /Ver onde a minha perde pontos/ });
     expect(cta.getAttribute('href')).toBe('/criar-conta');
     expect(cta.getAttribute('data-cta-equivalent')).toBe('true');
+  });
+
+  it('keeps the existing pedagogical explanation available progressively', () => {
+    renderSection();
+    fireEvent.click(screen.getByText('Ver o apontamento pedagógico'));
+    expect(screen.getAllByText(/Desvio de concord/).length).toBeGreaterThan(0);
   });
 });
