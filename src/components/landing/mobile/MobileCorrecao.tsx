@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type PointerEvent, type CSSProperties, type KeyboardEvent } from 'react';
 import { LandingCtaLink } from '@/components/landing/shared/LandingCtaLink';
 import {
   competenciaNomes,
@@ -7,126 +7,220 @@ import {
   partes,
   perdasPorCompetencia,
   type Competencia,
-  type Parte,
 } from '@/components/landing/data/demoCorrecao';
 
-const initialPart = 2;
+const SCENE_COUNT = 4;
+const INITIAL_SCENE = 0;
 
-function topLosses(): [Competencia, Competencia] {
-  const perdas = perdasPorCompetencia(partes);
-  return (Object.keys(perdas) as Competencia[]).sort((a, b) => perdas[b] - perdas[a]).slice(0, 2) as [Competencia, Competencia];
-}
+type Scene = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  floatingTitle: string;
+  floatingText: string;
+};
 
-function Segmentos({ parte, active }: { parte: Parte; active: Competencia }) {
+const scenes: readonly Scene[] = [
+  {
+    eyebrow: '01 / Envio',
+    title: 'Envie sua redação.',
+    description: 'Digite seu texto ou fotografe sua folha. Revise antes de enviar.',
+    floatingTitle: '01 / Envio',
+    floatingText: 'Digite ou fotografe sua redação.',
+  },
+  {
+    eyebrow: '02 / Apontamento',
+    title: 'Encontre o trecho exato.',
+    description: 'Veja onde o argumento precisa ser desenvolvido e por quê.',
+    floatingTitle: 'C3 · Desenvolva',
+    floatingText: 'O argumento foi anunciado, mas não explicado.',
+  },
+  {
+    eyebrow: '03 / Diagnóstico',
+    title: 'Entenda sua nota.',
+    description: 'Veja o diagnóstico das cinco competências e identifique onde concentrar o treino.',
+    floatingTitle: '03 / Diagnóstico',
+    floatingText: 'Prioridade: argumentação.',
+  },
+  {
+    eyebrow: '04 / Evolução',
+    title: 'Saiba o que fazer depois.',
+    description: 'Transforme o feedback em um objetivo para sua próxima redação.',
+    floatingTitle: '04 / Próximo treino',
+    floatingText: 'Argumentação: revise e pratique.',
+  },
+] as const;
+
+const competenciaOrder: readonly Competencia[] = ['C1', 'C2', 'C3', 'C4', 'C5'];
+const perdas = perdasPorCompetencia(partes);
+const score = notaEstimada(partes);
+const topCompetencia = competenciaOrder.reduce((current, item) => perdas[item] > perdas[current] ? item : current, 'C1' as Competencia);
+
+function SceneScreen({ sceneIndex }: { sceneIndex: number }) {
+  if (sceneIndex === 0) {
+    return (
+      <>
+        <span className="mobile-product-mono">Nova redação</span>
+        <h3>Seu texto começa aqui.</h3>
+        <span className="mobile-product-input">Digite ou fotografe sua redação</span>
+        <div className="mobile-product-paper">
+          Na Constituição Federal, a educação é um direito de todos.
+          <div className="mobile-product-lines" />
+        </div>
+        <span className="mobile-product-action">Enviar para correção →</span>
+      </>
+    );
+  }
+
+  if (sceneIndex === 1) {
+    const apontamento = partes[2].apontamentos[0];
+    return (
+      <>
+        <span className="mobile-product-mono">Redação corrigida</span>
+        <h3>Desenvolvimento 2</h3>
+        <div className="mobile-product-paper">
+          <mark>{apontamento.trecho}</mark>
+          <div className="mobile-product-lines" />
+        </div>
+        <span className="mobile-product-action">Ver apontamento</span>
+      </>
+    );
+  }
+
+  if (sceneIndex === 2) {
+    return (
+      <>
+        <span className="mobile-product-mono">Resultado ilustrativo</span>
+        <div className="mobile-product-score">{score}</div>
+        <p>de 1000 pontos possíveis</p>
+        <div className="mobile-product-bars" aria-label="Desempenho ilustrativo por competência">
+          {competenciaOrder.map((item) => {
+            const width = Math.max(18, 100 - perdas[item] / 2);
+            return <i key={item} style={{ '--bar-width': `${width}%`, '--bar-color': competenciaStyles[item].underline } as CSSProperties} />;
+          })}
+        </div>
+        <h3>Prioridade: {competenciaNomes[topCompetencia].toLowerCase()}</h3>
+      </>
+    );
+  }
+
   return (
-    <p className="font-sans text-[15px] leading-[27px] text-[#3a3d42]">
-      {parte.segmentos.map((segmento, index) => {
-        const isActive = segmento.competencia === active;
-        const style = segmento.competencia ? competenciaStyles[segmento.competencia] : undefined;
-        return (
-          <span
-            key={`${parte.id}-${index}`}
-            className="transition-colors duration-300 motion-reduce:transition-none"
-            style={style && {
-              backgroundColor: isActive ? style.highlight : 'rgb(0 0 0 / 0.04)',
-              textDecoration: 'underline',
-              textDecorationColor: isActive ? style.underline : '#c9ccd2',
-              textUnderlineOffset: '3px',
-            }}
-          >
-            {segmento.texto}
-            {segmento.marca && (
-              <sup className="ml-1 inline-flex h-4 w-4 translate-y-[-0.15em] items-center justify-center rounded-full border font-mono text-[11px] leading-none" style={{ borderColor: isActive && style ? style.underline : '#9a9ea6', color: isActive && style ? style.underline : '#9a9ea6' }}>
-                {segmento.marca}
-              </sup>
-            )}
-          </span>
-        );
-      })}
-    </p>
+    <>
+      <span className="mobile-product-mono">Plano de estudo</span>
+      <h3>Seu próximo passo</h3>
+      <div className="mobile-product-paper mobile-product-plan">
+        01 · Revise a tese
+        <br /><br />
+        02 · Conecte os argumentos
+        <br /><br />
+        03 · Pratique uma nova redação
+      </div>
+      <span className="mobile-product-action">Continuar praticando →</span>
+    </>
   );
 }
 
-function ApontamentoCard({ apontamento }: { apontamento: Parte['apontamentos'][number] }) {
-  const style = competenciaStyles[apontamento.competencia];
+function PedagogicalDetails({ sceneIndex }: { sceneIndex: number }) {
+  const part = partes[sceneIndex === 0 ? 0 : sceneIndex === 1 ? 2 : 3];
+  const note = part.apontamentos[0];
   return (
-    <article key={`${apontamento.marca}-${apontamento.trecho}`} className="animate-[correction-note-in_350ms_ease-out] rounded-[18px] border border-[#e1e3e7] bg-white p-4 motion-reduce:animate-none">
-      <p className="text-[14px] leading-5 text-[#5b5f66]">
-        <span className="mr-2 inline-flex h-4 w-4 items-center justify-center rounded-full border font-mono text-[11px] leading-none" style={{ borderColor: style.underline, color: style.underline }}>{apontamento.marca}</span>
-        <q className="italic">{apontamento.trecho}</q>
-      </p>
-      <dl className="mt-4 grid grid-cols-[96px_1fr] gap-x-3 gap-y-2 text-[14px] leading-5 text-[#3a3d42]">
-        <dt className="font-semibold">Erro</dt><dd>{apontamento.erro}</dd>
-        <dt className="font-semibold">Competência</dt><dd><span className="mr-1 rounded-full px-1.5 py-0.5 font-mono text-[11px]" style={{ backgroundColor: style.badgeBg, color: style.badgeText }}>{apontamento.competencia}</span>{competenciaNomes[apontamento.competencia]}</dd>
-        <dt className="font-semibold">Pontos</dt><dd className={apontamento.pontosPerdidos ? 'text-[#b8436b]' : 'text-[#1d8a72]'}>{apontamento.pontosPerdidos ? `−${apontamento.pontosPerdidos} em ${apontamento.competencia}` : 'Sem perda'}</dd>
-        <dt className="font-semibold">Como melhorar</dt><dd>{apontamento.comoMelhorar}</dd>
-      </dl>
-    </article>
+    <details className="mobile-product-details">
+      <summary>Ver o apontamento pedagógico</summary>
+      <div className="mobile-product-details-body">
+        <p><strong>{note.competencia}</strong> · {note.erro}</p>
+        <p>{note.comoMelhorar}</p>
+      </div>
+      <div className="mobile-product-details-body">
+        <strong>Todos os apontamentos da demonstração</strong>
+        {partes.map((item) => (
+          <div key={item.id}>
+            <p><strong>{item.rotulo}</strong></p>
+            {item.apontamentos.map((apontamento) => <p key={`${item.id}-${apontamento.marca}`}>{apontamento.competencia} · {apontamento.erro}</p>)}
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 
 export function MobileCorrecao() {
-  const [partIndex, setPartIndex] = useState(initialPart);
-  const [noteIndex, setNoteIndex] = useState(0);
+  const [sceneIndex, setSceneIndex] = useState(INITIAL_SCENE);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const parte = partes[partIndex];
-  const apontamento = parte.apontamentos[noteIndex];
-  const [firstLoss, secondLoss] = topLosses();
+  const scene = scenes[sceneIndex];
 
-  useEffect(() => { setNoteIndex(0); }, [partIndex]);
-
-  function moveTab(next: number) {
-    const index = (next + partes.length) % partes.length;
-    setPartIndex(index);
-    tabRefs.current[index]?.focus();
+  function changeScene(next: number, focus = false) {
+    const index = (next + SCENE_COUNT) % SCENE_COUNT;
+    setSceneIndex(index);
+    if (focus) tabRefs.current[index]?.focus();
   }
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === 'ArrowRight') { event.preventDefault(); moveTab(partIndex + 1); }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); moveTab(partIndex - 1); }
-    if (event.key === 'Home') { event.preventDefault(); moveTab(0); }
-    if (event.key === 'End') { event.preventDefault(); moveTab(partes.length - 1); }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      changeScene(sceneIndex - 1, true);
+    }
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      changeScene(sceneIndex + 1, true);
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      changeScene(0, true);
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      changeScene(SCENE_COUNT - 1, true);
+    }
+  }
+
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    pointerStart.current = { x: event.clientX, y: event.clientY };
+  }
+
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!start || event.pointerType === 'mouse' && event.button !== 0) return;
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) changeScene(sceneIndex + (deltaX < 0 ? 1 : -1));
   }
 
   return (
-    <section id="correcao" data-cta-zone="true" className="relative z-10 -mt-7 overflow-hidden rounded-t-[28px] bg-[#f3f4f6] px-6 pt-[88px] pb-[72px] text-[#3a3d42] min-[360px]:px-6 max-[359px]:px-5">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_50%_0%,rgb(47_91_255_/_0.16),transparent_68%)]" />
+    <section id="correcao" data-cta-zone="true" className="mobile-product-section relative z-10 -mt-7 overflow-hidden rounded-t-[28px] bg-[#11131e] px-6 pt-[55px] pb-[72px] text-center text-[#e6e8ef] max-[359px]:px-5">
       <div className="relative mx-auto max-w-[620px]">
-        <h2 className="font-display text-[32px] leading-[1.08] font-light tracking-[-0.035em]"><span className="text-[#1c1e21]">Veja onde a nota cai.</span><br /><span className="text-[#6b6f76]">Numa redação real.</span></h2>
-        <div role="tablist" aria-label="Partes da redação" className="mt-7 grid grid-cols-4 gap-1 rounded-[14px] bg-[#e6e8ec] p-1">
-          {partes.map((item, index) => (
-            <button
-              key={item.id}
-              ref={(element) => { tabRefs.current[index] = element; }}
-              id={`tab-${item.id}`}
-              role="tab"
-              type="button"
-              aria-selected={partIndex === index}
-              aria-controls={`panel-${item.id}`}
-              tabIndex={partIndex === index ? 0 : -1}
-              onKeyDown={handleTabKey}
-              onClick={() => setPartIndex(index)}
-              aria-label={item.rotulo}
-              className={`min-h-11 whitespace-nowrap rounded-[10px] px-1 text-[13px] font-semibold transition-shadow duration-300 motion-reduce:transition-none ${partIndex === index ? 'bg-white text-[#3a3d42] shadow-[0_1px_3px_rgb(0_0_0_/_0.08)]' : 'text-[#6b6f76]'}`}
-            ><span className="max-[359px]:hidden">{item.rotulo}</span><span className="hidden max-[359px]:inline">{['Intro', 'Desenv. 1', 'Desenv. 2', 'Concl.'][index]}</span></button>
-          ))}
+        <p className="font-mono text-[10px] leading-[1.4] tracking-[0.12em] text-[#9aabed]">Por dentro da Kelly</p>
+        <h2 className="mt-3 font-display text-[32px] leading-[1.08] font-light tracking-[-0.035em]">Veja onde a sua nota cai.</h2>
+        <p className="mt-4 text-[15px] leading-[1.6] text-[#b4b8c8]">Da redação ao próximo passo.</p>
+
+        <div className="mobile-product-stage" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => { pointerStart.current = null; }}>
+          <div className="mobile-product-device" data-scene={sceneIndex} aria-label="Demonstração ilustrativa da jornada de correção">
+            <div className="mobile-product-screen">
+              <div className="mobile-product-notch" />
+              <div key={sceneIndex} className="mobile-product-screen-content"><SceneScreen sceneIndex={sceneIndex} /></div>
+            </div>
+          </div>
+          <div className="mobile-product-float" aria-live="polite"><strong>{scene.floatingTitle}</strong><span>{scene.floatingText}</span></div>
         </div>
-        <div id={`panel-${parte.id}`} role="tabpanel" aria-labelledby={`tab-${parte.id}`} className="relative mt-4 overflow-hidden rounded-[8px] bg-white p-4 pl-10 transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `rotate(${parte.inclinacao}deg)` }}>
-          <div className="absolute top-0 bottom-0 left-7 w-px bg-[#f2c4ca]" />
-          <Segmentos parte={parte} active={apontamento.competencia} />
+
+        <div className="mobile-product-controls" aria-label="Etapas da demonstração">
+          <button type="button" aria-label="Etapa anterior" className="mobile-product-arrow focus-ring" onClick={() => changeScene(sceneIndex - 1)}>‹</button>
+          <div className="mobile-product-dots" role="tablist" aria-label="Etapas da demonstração">
+            {scenes.map((item, index) => <button key={item.eyebrow} ref={(element) => { tabRefs.current[index] = element; }} type="button" role="tab" aria-label={item.eyebrow} aria-selected={sceneIndex === index} aria-controls="mobile-product-scene-copy" tabIndex={sceneIndex === index ? 0 : -1} onClick={() => changeScene(index)} onKeyDown={handleTabKey} className="mobile-product-dot focus-ring"><i /></button>)}
+          </div>
+          <button type="button" aria-label="Próxima etapa" className="mobile-product-arrow focus-ring" onClick={() => changeScene(sceneIndex + 1)}>›</button>
         </div>
-        <div className="mt-4">
-          <ApontamentoCard apontamento={apontamento} />
-          <button type="button" className="mt-3 min-h-11 text-left text-[14px] font-semibold text-[#1f5fbf]" onClick={() => setNoteIndex(noteIndex === 0 ? 1 : 0)}>
-            Ver o apontamento {parte.apontamentos[noteIndex === 0 ? 1 : 0].marca} ({parte.apontamentos[noteIndex === 0 ? 1 : 0].competencia}) →
-          </button>
+
+        <div id="mobile-product-scene-copy" className="mobile-product-copy" aria-live="polite" aria-atomic="true">
+          <p className="font-mono text-[10px] leading-[1.4] tracking-[0.12em] text-[#9aabed]">{scene.eyebrow}</p>
+          <h3 className="mt-2 font-display text-[21px] leading-tight font-normal">{scene.title}</h3>
+          <p className="mt-2 text-[14px] leading-[1.55] text-[#b4b8c8]">{scene.description}</p>
         </div>
-        <div className="mt-7 flex flex-col items-start gap-1 rounded-[16px] bg-[#0b0c12] px-[18px] py-4 text-white">
-          <span className="text-[14px] text-white/75">Nota estimada da redação</span>
-          <span className="flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-1"><strong className="font-display text-[30px] leading-none font-light">{notaEstimada(partes)}</strong><span className="text-[13px] text-white/60">− perde mais em {firstLoss} e {secondLoss}</span></span>
-        </div>
-        <LandingCtaLink posicao="secao_correcao" layout="mobile" equivalent className="focus-ring mt-7 flex h-[52px] w-full items-center justify-center rounded-full bg-[#2f5bff] px-5 text-[15px] font-semibold text-white">Ver onde a minha perde pontos →</LandingCtaLink>
-        <p className="mt-3 text-center text-[13px] leading-5 text-[#5b5f66]">4 correções grátis por mês · sem cartão · <span className="block"><a href="/criar-conta" className="inline-flex min-h-11 items-center underline underline-offset-2">temas reais do ENEM</a></span></p>
+        <LandingCtaLink posicao="secao_correcao" layout="mobile" equivalent className="focus-ring mt-1 flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#2f5bff] px-5 py-3 text-[15px] font-semibold text-white">Ver onde a minha perde pontos →</LandingCtaLink>
+        <p className="mt-3 text-[11px] leading-[1.5] text-[#a3a8bb]">Demonstração ilustrativa · nota de exemplo, não previsão.</p>
+        <PedagogicalDetails sceneIndex={sceneIndex} />
       </div>
     </section>
   );
