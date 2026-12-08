@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { LineReveal } from '@/components/landing/fx/LineReveal';
@@ -17,6 +17,13 @@ const STEPS = CICLO_STEPS.map((step, index) => ({
   description: step.descricao,
   stageLabel: STAGE_LABELS[index],
 }));
+
+const STEP_SUMMARIES = [
+  'Entenda onde perdeu pontos.',
+  'Direcione o que precisa revisar.',
+  'Escreva com um objetivo.',
+  'Compare e continue evoluindo.',
+] as const;
 
 const EASE = [0.22, 0.8, 0.26, 1] as const;
 
@@ -45,11 +52,39 @@ export function ComoFunciona() {
 
   const progressPaused = paused || hovered || !inView;
 
+  const selectStep = (index: number) => {
+    setActive(index);
+    setProgressRun((value) => value + 1);
+  };
+
+  const handleStepKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    const direction =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? -1
+          : event.key === 'Home'
+            ? -index
+            : event.key === 'End'
+              ? STEPS.length - 1 - index
+              : 0;
+    if (!direction) return;
+    event.preventDefault();
+    const next = (index + direction + STEPS.length) % STEPS.length;
+    selectStep(next);
+    requestAnimationFrame(() => {
+      document.getElementById(`cycle-step-${next}`)?.focus();
+    });
+  };
+
   return (
     <section
       ref={sectionRef}
       id="como-funciona"
-      className="landing-section scroll-mt-20 px-4 sm:px-6"
+      className="v5-cycle scroll-mt-20 px-4 sm:px-6"
       onPointerEnter={(event) => {
         if (event.pointerType === 'mouse') setHovered(true);
       }}
@@ -58,29 +93,49 @@ export function ComoFunciona() {
       }}
     >
       <div className="mx-auto max-w-[1200px]">
-        <LineReveal
-          as="h2"
-          className="font-display text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance"
-        >
-          Um ciclo que aprende com você.{' '}
-          <span className="text-text-3">Treine onde mais perde.</span>
-        </LineReveal>
+        <div className="cycle-header">
+          <LineReveal
+            as="h2"
+            className="font-display text-text max-w-[700px] text-[clamp(36px,3.8vw,52px)] leading-[1.06] font-light tracking-[-0.035em] text-balance"
+          >
+            Um ciclo que aprende com você.{' '}
+            <span className="text-text-3">Treine onde mais perde.</span>
+          </LineReveal>
+          <p className="cycle-intro text-text-2">
+            Cada redação mostra onde treinar a próxima. O progresso começa com
+            um diagnóstico claro.
+          </p>
+        </div>
 
-        <div className="mt-14 grid items-center gap-12 min-[900px]:mt-[72px] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] min-[900px]:gap-16">
-          <div>
-            <ol className="m-0 list-none space-y-1 p-0">
+        <div className="cycle-content">
+          <div className="cycle-steps">
+            <ol
+              aria-label="Etapas do aprendizado"
+              className="cycleline m-0 list-none p-0"
+              role="tablist"
+            >
               {STEPS.map((step, index) => {
                 const current = active === index;
                 return (
                   <li
                     key={step.number}
                     aria-current={current ? 'step' : undefined}
-                    className="grid grid-cols-[2px_minmax(0,1fr)] gap-5"
+                    className="cycle-item"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="bg-surface-2 relative overflow-hidden rounded-[2px]"
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`cycle-step-${index}`}
+                      aria-controls="cycle-detail"
+                      aria-selected={current}
+                      tabIndex={current ? 0 : -1}
+                      className={`cyclebutton focus-ring ${current ? 'is-active' : ''}`}
+                      onClick={() => selectStep(index)}
+                      onKeyDown={(event) => handleStepKeyDown(event, index)}
                     >
+                      <span className="num">{step.number}</span>
+                      <strong>{step.title}</strong>
+                      <p>{STEP_SUMMARIES[index]}</p>
                       {current && !reduced && (
                         <ProgressBar
                           key={`${index}-${progressRun}`}
@@ -90,43 +145,6 @@ export function ComoFunciona() {
                           }
                         />
                       )}
-                    </span>
-                    <button
-                      type="button"
-                      className="focus-ring min-h-16 rounded-md py-[18px] text-left"
-                      onClick={() => {
-                        setActive(index);
-                        setProgressRun((value) => value + 1);
-                      }}
-                    >
-                      <span className="flex items-baseline gap-4">
-                        <span
-                          className={`font-mono text-[13px] ${current ? 'text-accent-text' : 'text-[#5d6178]'}`}
-                        >
-                          {step.number}
-                        </span>
-                        <span
-                          className={`text-[21px] font-semibold transition-colors ${current ? 'text-text' : 'text-text-3'}`}
-                        >
-                          {step.title}
-                        </span>
-                      </span>
-                      <AnimatePresence initial={false}>
-                        {current && (
-                          <motion.span
-                            className="text-text-2 mt-2 block pl-9 text-base leading-[1.6]"
-                            initial={reduced ? false : { opacity: 0, y: 14 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={reduced ? undefined : { opacity: 0, y: -6 }}
-                            transition={{
-                              duration: reduced ? 0 : 0.5,
-                              ease: EASE,
-                            }}
-                          >
-                            {step.description}
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
                     </button>
                   </li>
                 );
@@ -148,21 +166,39 @@ export function ComoFunciona() {
           </div>
 
           <div
+            id="cycle-detail"
+            aria-labelledby="cycle-detail-kicker cycle-detail-title"
+            className="cycle-context"
+            role="tabpanel"
+            tabIndex={0}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active}
+                className="cycle-explanation"
+                initial={reduced ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: reduced ? 0 : 0.35, ease: EASE }}
+              >
+                <span className="cycle-kicker" id="cycle-detail-kicker">
+                  {STEPS[active].number} / {STEPS[active].title}
+                </span>
+                <h3 id="cycle-detail-title">{STEPS[active].description}</h3>
+                <p>{STEPS[active].stageLabel}</p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div
+            className="cycle-stage-mobile desk:hidden bg-surface border-surface-2 relative flex h-[420px] items-center justify-center overflow-hidden rounded-3xl border p-5 min-[900px]:h-[480px] min-[900px]:p-8"
             role="img"
             aria-label={STEPS[active].stageLabel}
-            className="bg-surface border-surface-2 relative flex h-[420px] items-center justify-center overflow-hidden rounded-3xl border p-5 min-[900px]:h-[480px] min-[900px]:p-8"
           >
             <AnimatePresence mode="wait">
               <Stage key={active} step={active} reduced={reduced} />
             </AnimatePresence>
           </div>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="desk:flex hidden justify-center pt-[160px]"
-        >
-          <span className="bg-control size-1 rounded-full" />
         </div>
       </div>
     </section>
@@ -189,7 +225,7 @@ function ProgressBar({
     <span
       ref={progressRef}
       data-testid="step-progress"
-      className="bg-accent-text absolute inset-0 origin-top scale-y-0 animate-[step-progress_5s_linear_forwards]"
+      className="cycle-progress bg-accent-text absolute inset-0 origin-left animate-[cycle-step-progress_5s_linear_forwards]"
       style={{ animationPlayState: paused ? 'paused' : 'running' }}
     />
   );
