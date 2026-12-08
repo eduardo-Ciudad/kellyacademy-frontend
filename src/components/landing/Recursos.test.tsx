@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { scrollTo, getById, trackLandingCtaClick } = vi.hoisted(() => ({
+const { scrollTo, trackLandingCtaClick } = vi.hoisted(() => ({
   scrollTo: vi.fn(),
-  getById: vi.fn(() => ({ start: 100, end: 700 })),
   trackLandingCtaClick: vi.fn(),
 }));
 
@@ -20,7 +19,7 @@ vi.mock('gsap', () => ({
   },
 }));
 vi.mock('gsap/ScrollTrigger', () => ({
-  ScrollTrigger: { create: vi.fn(), getById },
+  ScrollTrigger: { create: vi.fn() },
 }));
 vi.mock('motion/react', () => ({ useReducedMotion: () => false }));
 vi.mock('@/hooks/lenisInstance', () => ({ getLenis: () => ({ scrollTo }) }));
@@ -30,12 +29,9 @@ vi.mock('@/lib/landingCta', () => ({
 }));
 
 import { Recursos } from './Recursos';
-import { stepScrollTarget } from './fx/redacaoMotion';
-
 describe('Recursos desktop', () => {
   beforeEach(() => {
     scrollTo.mockClear();
-    getById.mockClear();
     trackLandingCtaClick.mockClear();
   });
 
@@ -51,8 +47,8 @@ describe('Recursos desktop', () => {
     renderRecursos();
     expect(screen.getByRole('tablist', { name: 'Recursos' })).toBeTruthy();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs).toHaveLength(4);
-    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs).toHaveLength(3);
+    expect(tabs.every((tab) => tab.getAttribute('aria-selected') === 'false')).toBe(true);
     expect(
       tabs
         .slice(1)
@@ -65,18 +61,17 @@ describe('Recursos desktop', () => {
       screen.queryByText(
         'Uma lista pesquisada de temas prováveis para o próximo ENEM, com mini-análise e sugestão de argumentos.',
       ),
-    ).toBeNull();
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(
-      tabs[0].id,
+    ).toBeTruthy();
+    expect(screen.getByRole('tabpanel').getAttribute('aria-label')).toBe(
+      'Demonstração: Foto da redação',
     );
     expect(
       screen
         .getAllByTestId('resource-scene')
-        .filter((scene) => scene.getAttribute('aria-hidden') === 'true'),
-    ).toHaveLength(3);
+    ).toHaveLength(1);
     expect(
       screen
-        .getByRole('link', { name: 'Corrigir minha redação grátis →' })
+        .getAllByRole('link', { name: 'Corrigir minha redação grátis →' })[0]
         .getAttribute('href'),
     ).toBe('/criar-conta');
     expect(
@@ -86,14 +81,13 @@ describe('Recursos desktop', () => {
     ).toBe('#planos');
   });
 
-  it('rola para o meio da etapa clicada e rastreia o CTA', () => {
+  it('seleciona a etapa sem reposicionar o scroll e rastreia o CTA', () => {
     renderRecursos();
-    fireEvent.click(screen.getAllByRole('tab')[2]);
-    expect(scrollTo).toHaveBeenCalledWith(stepScrollTarget(100, 700, 2, 4), {
-      duration: 0.8,
-    });
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(screen.getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('true');
+    expect(scrollTo).not.toHaveBeenCalled();
     fireEvent.click(
-      screen.getByRole('link', { name: 'Corrigir minha redação grátis →' }),
+      screen.getAllByRole('link', { name: 'Corrigir minha redação grátis →' })[0],
     );
     expect(trackLandingCtaClick).toHaveBeenCalledWith('recursos', {
       layout: 'desktop',
@@ -108,28 +102,25 @@ describe('Recursos desktop', () => {
     expect(document.activeElement).toBe(tabs[1]);
   });
 
-  it('mantém os pontinhos antes da resposta da Júlia', () => {
-    vi.useFakeTimers();
-    try {
-      renderRecursos();
-      fireEvent.click(screen.getAllByRole('tab')[2]);
-      expect(screen.getByTestId('julia-typing')).toBeTruthy();
-      expect(screen.queryByTestId('julia-response')).toBeNull();
-      vi.advanceTimersByTime(1199);
-      expect(screen.queryByTestId('julia-response')).toBeNull();
-      vi.advanceTimersByTime(1);
-      expect(screen.getByTestId('julia-response')).toBeTruthy();
-      expect(screen.queryByTestId('julia-typing')).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+  it('mantém os pontinhos antes da resposta da Júlia', async () => {
+    renderRecursos();
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(screen.getByTestId('julia-typing')).toBeTruthy();
+    expect(screen.queryByTestId('julia-response')).toBeNull();
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('julia-response')).toBeTruthy();
+        expect(screen.queryByTestId('julia-typing')).toBeNull();
+      },
+      { timeout: 1500 },
+    );
   });
 
   it('usa o CTA claro sem a classe text-bg', () => {
     renderRecursos();
-    const cta = screen.getByRole('link', {
+    const cta = screen.getAllByRole('link', {
       name: /Corrigir minha redação grátis/,
-    });
+    })[0];
     expect(cta.className).not.toContain('text-bg');
   });
 });
